@@ -123,6 +123,8 @@ FRIENDLY_NAMES = {
 # ---------------------------------------------------------------------------
 STATE_CHANNELS_V1 = 6    # original 6-channel encoding
 STATE_CHANNELS_V2 = 10   # 10-channel encoding (adds open-4, closed-4, win/loss cells)
+STATE_CHANNELS_V3 = 12   # points-game encoding: per-cell four layers that stay correct
+                         # after the first four, plus points on offer to each side
 STATE_CHANNELS = STATE_CHANNELS_V2  # default for new training
 
 # ---------------------------------------------------------------------------

@@ -5,7 +5,18 @@ local laptop.
 
 | File | Purpose |
 |------|---------|
+| `colab_train_points.ipynb` | Trains `run_pts_006` (points game, [plan 002](../docs/plans/002-retrain-points.md)). Needs only "Run all". [Open in Colab](https://colab.research.google.com/github/Colile1/c-lines/blob/main/notebooks/colab_train_points.ipynb) |
 | `colab_train.ipynb` | Trains `run_ftf_005` (first-to-four) on a Colab GPU, seeded from `run_ftf_004/gen_009`. |
+
+## The points notebook
+
+`scripts/colab_session.py` does the work, so it can be tested without Colab. It
+restores earlier progress from Drive, trains, copies progress to Drive every two
+minutes, and writes `run_pts_006.zip` when the run is finished. Running the
+notebook again continues the run, or does nothing if it is finished. At worst a
+lost session costs the games since the last evaluation, 250 games.
+
+The rest of this page is about `colab_train.ipynb`.
 
 ## Before the first session
 

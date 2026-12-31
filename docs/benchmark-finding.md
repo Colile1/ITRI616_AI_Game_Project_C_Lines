@@ -55,6 +55,13 @@ The network did learn something real: central cells keep more lines open. A one-
 
 Retrain points mode against `PointsHeuristicAgent`, which already exists and plays for points. The published networks still learned from the faulty player.
 
+**Added later, 31 December 2026.** Two facts found while preparing the retraining:
+
+- The faulty player was only about 10% of the practice games (973 of 10,000 in `run_pts_002`). "Learned from the faulty player" above overstates its part.
+- Two of the network's own ten input layers had the same fault. After the first four in a row they marked every empty cell. This affected every points game, so it may matter more.
+
+Both are handled in [plan 002](plans/002-retrain-points.md).
+
 ## The lesson
 
 A perfect score against a benchmark is a reason to inspect the benchmark. Watching one full game would have shown the problem.

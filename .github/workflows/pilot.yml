@@ -1,0 +1,49 @@
+# A short practice run of the training code, to see that a setting learns
+# before spending hours on Colab. Start it by hand, or by editing this file on
+# a retrain-* branch.
+name: Training pilot
+
+on:
+  workflow_dispatch:
+    inputs:
+      games:
+        description: Games to train
+        default: "1000"
+  push:
+    branches: ["retrain-*"]
+    paths: [.github/workflows/pilot.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  pilot:
+    name: ${{ matrix.channels }} layers, ${{ matrix.share }} with the teacher
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { channels: 10, share: "0.3" }
+          - { channels: 12, share: "0.3" }
+          - { channels: 12, share: "0.6" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt
+      - run: >
+          python -u -m src.training.train --size 8 --mode points_full
+          --games ${{ inputs.games || '1000' }} --run-id run_pilot --seed 1 --eval-every 250
+          --channels ${{ matrix.channels }} --teacher-share ${{ matrix.share }}
+      - run: cut -d, -f1,2,5,6,12,13 results/size_08/run_pilot/training_log.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pilot-${{ matrix.channels }}-${{ matrix.share }}
+          path: |
+            results/size_08/run_pilot
+            models/size_08/run_pilot

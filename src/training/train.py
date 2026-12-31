@@ -32,6 +32,7 @@ Outputs:
 from __future__ import annotations
 import argparse
 import csv
+import random
 import time
 import uuid
 from datetime import timedelta
@@ -58,12 +59,11 @@ from src.config import (
     TARGET_SYNC_STEPS, EVAL_INTERVAL,
     EVAL_GAMES_VS_RANDOM, EVAL_GAMES_VS_HEURISTIC,
     SNAPSHOT_INTERVAL, MAX_POOL_SIZE, WARMUP_GAMES,
-    WARMUP_HEURISTIC_PROB, SELF_PLAY_MIX_PROB,
     RECENT_POOL_BIAS, RECENT_POOL_TOP_N,
     GRADIENT_STEPS_PER_GAME, TRAINING_GAMES,
     LR, LR_DECAY_FACTOR, PLATEAU_PATIENCE,
     LOSS_REWARD, FTF_EARLY_LOSS_TURNS, FTF_EARLY_LOSS_EXTRA,
-    STATE_CHANNELS_V2, NETWORK_ARCH,
+    STATE_CHANNELS_V2, STATE_CHANNELS_V3, NETWORK_ARCH,
     USE_SYMMETRY_AUGMENTATION,
     BENCHMARK_EVERY_N_GAMES_SMALL, BENCHMARK_EVERY_N_GAMES_LARGE,
     BENCHMARK_GAMES_PER_CHECK, MIN_POOL_WR,
@@ -72,6 +72,10 @@ from src.config import (
 from src.game.env import GameEnv
 from src.training.replay_buffer import ReplayBuffer
 from src.training.self_play import play_episode, linear_epsilon
+from src.training.checkpoint import load_checkpoint, save_checkpoint
+from src.training.practice import (
+    BestScore, DEFAULT_TEACHER_SHARE, TEACHERS, default_teacher, make_teacher, pick_source,
+)
 from src.training.snapshot import freeze, clone_agent
 from src.training.schedule import TrainingSchedule, make_source
 from src.training.benchmark_logger import BenchmarkLogger
@@ -104,11 +108,9 @@ def _episode_worker(args: tuple) -> tuple:
     torch.set_num_threads(1)   # N workers × N threads each would oversubscribe
 
     from src.agents.dqn_agent import DQNAgent
-    from src.agents.random_agent import RandomAgent
-    from src.agents.heuristic_agent import HeuristicAgent
     from src.game.env import GameEnv
+    from src.training.practice import default_teacher, make_teacher
     from src.training.self_play import play_episode
-    from src.config import STATE_CHANNELS_V2, NETWORK_ARCH, WARMUP_GAMES
 
     (agent_bytes, board_size, mode, epsilon,
      opp_bytes, opp_type, game_idx, in_channels, network_arch) = args
@@ -127,14 +129,12 @@ def _episode_worker(args: tuple) -> tuple:
         opp_sd = torch.load(io.BytesIO(opp_bytes), map_location="cpu", weights_only=True)
         opp.load_state_dict(opp_sd)
         opp.set_epsilon(0.0)
-    elif opp_type == "heuristic":
-        opp = HeuristicAgent()
     else:
-        # Default to HeuristicAgent instead of Random — Random floods the buffer with
+        # A rule-based player rather than random play — random floods the buffer with
         # low-quality transitions that destroy policies trained against stronger opponents
-        opp = HeuristicAgent()
+        opp = make_teacher(default_teacher(mode))
 
-    env = GameEnv(board_size, mode)
+    env = GameEnv(board_size, mode, state_channels=in_channels)
     flip = (game_idx % 2 == 1)   # alternate sides each game
     if not flip:
         t1, t2, winner = play_episode(agent, opp, env)
@@ -238,26 +238,38 @@ def _elo_update(
 ) -> float:
     """Play n_games against each anchor and return the updated agent Elo."""
     from src.evaluation.evaluator import evaluate
-    env = GameEnv(board_size=board_size, mode=mode)
+    env = GameEnv(board_size=board_size, mode=mode, state_channels=agent.in_channels)
     anchors = [
         (RandomAgent(),    _ELO_ANCHORS["random"]),
         (HeuristicAgent(), _ELO_ANCHORS["heuristic"]),
     ]
+    exploring = agent.epsilon
+    agent.set_epsilon(0.0)
     elo = agent_elo
     for opp, opp_elo in anchors:
         stats = evaluate(agent, opp, env, n_games)
         wr    = stats["win_rate"]
         score = wr  # 1=win, 0.5=draw, 0=loss averaged over n_games
         elo, _ = update_elo(elo, opp_elo, score, k=16.0)
+    agent.set_epsilon(exploring)
     return round(elo, 1)
 
 
-def _evaluate(agent: DQNAgent, board_size: int, mode: str) -> dict:
+def _evaluate(agent: DQNAgent, board_size: int, mode: str, teacher: str | None = None) -> dict:
+    """Measure the agent without exploration. The caller's epsilon is put back."""
     from src.evaluation.evaluator import evaluate
-    env = GameEnv(board_size=board_size, mode=mode)
+    env = GameEnv(board_size=board_size, mode=mode, state_channels=agent.in_channels)
+    teacher = teacher or default_teacher(mode)
+    exploring = agent.epsilon
+    agent.set_epsilon(0.0)
     stats_r = evaluate(agent, RandomAgent(),   env, EVAL_GAMES_VS_RANDOM)
     stats_h = evaluate(agent, HeuristicAgent(), env, EVAL_GAMES_VS_HEURISTIC)
+    stats_t = (stats_h if teacher == "heuristic"
+               else evaluate(agent, make_teacher(teacher), env, EVAL_GAMES_VS_HEURISTIC))
+    agent.set_epsilon(exploring)
     return {
+        "win_rate_vs_teacher":   stats_t["win_rate"],
+        "margin_vs_teacher":     stats_t["mean_margin"],
         "win_rate_vs_random":    stats_r["win_rate"],
         "win_rate_vs_heuristic": stats_h["win_rate"],
         "mean_ep_len":           stats_r["mean_ep_len"],
@@ -403,10 +415,11 @@ def _make_opponent_from_signal(
 # Static previous-best opponent
 # ---------------------------------------------------------------------------
 
-def _load_static_opponent(weights_path: str, board_size: int) -> DQNAgent:
+def _load_static_opponent(weights_path: str, board_size: int,
+                          channels: int = STATE_CHANNELS_V2) -> DQNAgent:
     """Load a frozen DQNAgent from a weights file. epsilon=0, no training."""
     agent = DQNAgent(board_size, eval_only=True,
-                     in_channels=STATE_CHANNELS_V2, network_arch=NETWORK_ARCH)
+                     in_channels=channels, network_arch=NETWORK_ARCH)
     sd = torch.load(weights_path, map_location="cpu", weights_only=True)
     agent.load_state_dict(sd)
     agent.set_epsilon(0.0)
@@ -432,8 +445,12 @@ def _load_resume_state(board_size: int, run_id: str, agent: DQNAgent) -> int:
     agent.set_epsilon(eps)
     print(f"  [resume] Loaded {latest.version_id} ({resume_from} games, eps={eps:.3f})")
 
-    # Clear any stale mode.txt that could cause immediate quit (e.g. copied from a previous run)
-    results_run = _cfg.RESULTS_DIR / f"size_{board_size:02d}" / run_id
+    _clear_quit_signal(_cfg.RESULTS_DIR / f"size_{board_size:02d}" / run_id)
+    return resume_from
+
+
+def _clear_quit_signal(results_run: Path) -> None:
+    """Remove a stale mode.txt that would end the run at once (e.g. copied from an earlier one)."""
     mode_sig = results_run / "mode.txt"
     if mode_sig.exists():
         sig = mode_sig.read_text().strip().lower()
@@ -441,7 +458,27 @@ def _load_resume_state(board_size: int, run_id: str, agent: DQNAgent) -> int:
             mode_sig.unlink()
             print(f"  [resume] Removed stale mode.txt (was '{sig}')")
 
-    return resume_from
+
+def _set_seed(seed: int) -> None:
+    """Fix every random generator that training uses."""
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+
+def _restore_pool(board_size: int, run_id: str) -> list:
+    """Reload a run's earlier versions as opponents, so a resumed run does not
+    spend its next thousand games without them."""
+    from src.training.snapshot import load_snapshot
+    from src.versioning.registry import list_by_size_run
+    pool = []
+    for snap in list_by_size_run(board_size, run_id, _cfg.MODELS_DIR)[-MAX_POOL_SIZE:]:
+        if (snap.win_rate_vs_random or 0.0) < MIN_POOL_WR:
+            continue
+        rival = load_snapshot(board_size, snap.version_id, run_id=run_id, models_dir=_cfg.MODELS_DIR)
+        rival._pool_label = snap.version_id
+        pool.append(rival)
+    return pool
 
 
 # ---------------------------------------------------------------------------
@@ -466,6 +503,10 @@ def train(
     elo_start: float | None = None,     # override starting Elo (carry forward from previous run)
     seed: int | None = None,            # fix torch/numpy/random seed for reproducibility
     benchmark_every: int | None = None, # override games between benchmark checks
+    channels: int = STATE_CHANNELS_V2,  # input layers; 12 = the corrected points-game encoding
+    teacher: str | None = None,         # rule-based practice partner; None = the one for the mode
+    teacher_share: float = DEFAULT_TEACHER_SHARE,  # share of games against it after the warm-up
+    eval_every: int = EVAL_INTERVAL,    # games between evaluations (and checkpoints)
 ) -> None:
     """Auto-train with all improvements active.
 
@@ -476,11 +517,15 @@ def train(
     """
     # Reproducibility seed
     if seed is not None:
-        import random as _random
-        _random.seed(seed)
-        np.random.seed(seed)
-        torch.manual_seed(seed)
+        _set_seed(seed)
         print(f"  [seed] Fixed random seed={seed}")
+
+    if not 0.0 <= teacher_share <= 1.0:
+        raise ValueError(f"teacher_share must be between 0 and 1, not {teacher_share}")
+    if eval_every < 1:
+        raise ValueError(f"eval_every must be at least 1, not {eval_every}")
+    teacher = teacher or default_teacher(mode)
+    make_teacher(teacher)   # fail now, not after the warm-up, if the name is wrong
 
     run_id = resolve_run_id(board_size, run_id, mode)
 
@@ -493,7 +538,8 @@ def train(
     log_path = results_run / "training_log.csv"
 
     print(f"[train] size={board_size}  mode={mode}  games={n_games}  run={run_id}")
-    print(f"        arch={NETWORK_ARCH}  channels={STATE_CHANNELS_V2}  augment={use_augmentation}")
+    print(f"        arch={NETWORK_ARCH}  channels={channels}  augment={use_augmentation}")
+    print(f"        teacher={teacher}  teacher_share={teacher_share:.0%}")
     if benchmark_name:
         print(f"        benchmark={benchmark_name}  games_per_check={BENCHMARK_GAMES_PER_CHECK}")
     if start_human:
@@ -501,9 +547,9 @@ def train(
         print(f"        Or write a new mode to:  {results_run / 'mode.txt'}")
     print(f"        mode.txt path: {results_run / 'mode.txt'}")
 
-    agent  = DQNAgent(board_size, in_channels=STATE_CHANNELS_V2, network_arch=NETWORK_ARCH)
+    agent  = DQNAgent(board_size, in_channels=channels, network_arch=NETWORK_ARCH)
     buffer = ReplayBuffer(REPLAY_CAPACITY, use_augmentation=use_augmentation)
-    env    = GameEnv(board_size=board_size, mode=mode)
+    env    = GameEnv(board_size=board_size, mode=mode, state_channels=channels)
 
     # Override initial LR to prevent catastrophic forgetting when fine-tuning (R3)
     if lr_start is not None:
@@ -532,7 +578,7 @@ def train(
 
     # Static frozen opponent replacing RandomAgent (--prev-best)
     if prev_best_weights:
-        static_opp = _load_static_opponent(prev_best_weights, board_size)
+        static_opp = _load_static_opponent(prev_best_weights, board_size, channels)
         print(f"  [prev_best] Using frozen model as base opponent: {prev_best_weights}")
     else:
         static_opp = None
@@ -558,7 +604,7 @@ def train(
     bm_logger: BenchmarkLogger | None = None
     if benchmark_name:
         bm_agent = _make_benchmark_agent(benchmark_name, board_size, mode)
-        bm_env   = GameEnv(board_size=board_size, mode=mode)
+        bm_env   = GameEnv(board_size=board_size, mode=mode, state_channels=channels)
         bm_every = benchmark_every or (BENCHMARK_EVERY_N_GAMES_SMALL if board_size <= 10
                                        else BENCHMARK_EVERY_N_GAMES_LARGE)
         bm_logger = BenchmarkLogger(
@@ -580,8 +626,7 @@ def train(
     current_lr = current_lr_init   # respects --lr-start override
     plateau_count = 0
     best_wr_heuristic = 0.0
-    best_elo_saved = 0.0           # Elo at the time the best checkpoint was saved
-    best_ep_len = float("inf")     # F1: FTF primary metric — lower is better
+    best = BestScore()             # what the version in best/ achieved
     min_lr = current_lr_init * 0.125   # floor: three halving steps maximum
     agent_elo = elo_start if elo_start is not None else 800.0
     recent_ep_lens: list[float] = []   # F6: rolling window for adaptive threshold
@@ -601,10 +646,26 @@ def train(
     # Priority: explicit --start-game > resume snapshot > 0
     _sg_override = start_game   # save the param before any local shadows
     if resume and _sg_override is None:
-        _sg_from_resume = _load_resume_state(board_size, run_id, agent)
+        saved = load_checkpoint(results_run, agent)
+        if saved is not None:
+            _clear_quit_signal(results_run)
+            _sg_from_resume = saved["game"] + 1
+            agent_elo, global_step = saved["elo"], saved["gradient_steps"]
+            current_lr, plateau_count = saved["lr"], saved["plateau"]
+            best = BestScore(tuple(saved["best_value"]), saved["best_game"])
+            best_wr_heuristic = saved["best_wr_heuristic"]
+            parent_version_id = saved["parent_version_id"]
+            history = [TrainingHistoryEntry(*entry) for entry in saved["history"]]
+            print(f"  [resume] Continuing after game {saved['game']}; best so far is from game {best.game}")
+        else:
+            _sg_from_resume = _load_resume_state(board_size, run_id, agent)
+        snapshot_pool = _restore_pool(board_size, run_id)
+        print(f"  [resume] Earlier versions restored as opponents: {len(snapshot_pool)}")
     else:
         _sg_from_resume = 0
     start_game = _sg_override if _sg_override is not None else _sg_from_resume
+    if seed is not None and start_game > 0:
+        _set_seed(seed + start_game)   # or every session would repeat the first one's choices
     # If --load-weights given without --resume, still set epsilon for the offset
     if load_weights and not resume and start_game > 0:
         eps = linear_epsilon(EPS_START, EPS_END, start_game, EPS_DECAY_GAMES)
@@ -620,7 +681,13 @@ def train(
             "game", "epsilon", "lr", "loss",
             "win_rate_vs_random", "win_rate_vs_heuristic",
             "elo_rating", "mean_ep_len", "elapsed_sec", "games_per_hour", "snapshot",
+            "win_rate_vs_teacher", "margin_vs_teacher",
         ])
+        has_teacher_columns = True
+    else:
+        # Logs started before these columns existed keep their old shape.
+        with log_path.open(newline="") as earlier:
+            has_teacher_columns = "win_rate_vs_teacher" in next(csv.reader(earlier), [])
 
     for game_idx in range(start_game, n_games):
         epsilon = linear_epsilon(EPS_START, EPS_END, game_idx, EPS_DECAY_GAMES)
@@ -647,34 +714,28 @@ def train(
                 break
 
         # ---- Opponent selection ----
-        # Post-warmup: 10% of games always go to a permanent anchor opponent
-        # (random or heuristic) so the curriculum never collapses entirely into
+        # A fixed share of games always goes to the teacher and to the base
+        # opponent, so the curriculum never collapses entirely into
         # weak-clone-vs-weak-clone self-play (P1.4 from improvement plan).
-        _ANCHOR_PROB = 0.10
-
         if is_human_mode and human_agent is not None:
             opponent = human_agent
             source_weight = _cfg.DEFAULT_SOURCE_WEIGHTS.get("human", 5.0)
             human_games_seen += 1
-        elif game_idx < WARMUP_GAMES:
-            if np.random.random() < WARMUP_HEURISTIC_PROB:
-                opponent = HeuristicAgent()
-            else:
-                opponent = random_opp
-            source_weight = _cfg.DEFAULT_SOURCE_WEIGHTS.get("heuristic", 1.0)
-        elif np.random.random() < _ANCHOR_PROB:
-            # Permanent anchor: keeps the agent calibrated against known baselines
-            opponent = HeuristicAgent() if np.random.random() < 0.5 else random_opp
-            source_weight = _cfg.DEFAULT_SOURCE_WEIGHTS.get("heuristic", 1.0)
-        elif not snapshot_pool:
-            opponent = random_opp
-            source_weight = _cfg.DEFAULT_SOURCE_WEIGHTS.get("random", 0.5)
-        elif np.random.random() < SELF_PLAY_MIX_PROB:
-            opponent = _sample_pool_opponent(snapshot_pool)
-            source_weight = _cfg.DEFAULT_SOURCE_WEIGHTS.get("pool", 1.0)
         else:
-            opponent = clone_agent(agent)
-            source_weight = _cfg.DEFAULT_SOURCE_WEIGHTS.get("self", 1.0)
+            source = pick_source(game_idx, len(snapshot_pool), teacher_share)
+            if source == "teacher":
+                opponent = make_teacher(teacher)
+                source_weight = _cfg.DEFAULT_SOURCE_WEIGHTS.get("heuristic", 1.0)
+            elif source == "base":
+                opponent = random_opp
+                source_weight = _cfg.DEFAULT_SOURCE_WEIGHTS.get(
+                    "heuristic" if game_idx < WARMUP_GAMES else "random", 1.0)
+            elif source == "pool":
+                opponent = _sample_pool_opponent(snapshot_pool)
+                source_weight = _cfg.DEFAULT_SOURCE_WEIGHTS.get("pool", 1.0)
+            else:
+                opponent = clone_agent(agent)
+                source_weight = _cfg.DEFAULT_SOURCE_WEIGHTS.get("self", 1.0)
 
         # ---- Pass board to human agent before episode ----
         if is_human_mode and hasattr(opponent, "set_board"):
@@ -704,7 +765,7 @@ def train(
                 (_agent_bytes, board_size, mode, epsilon,
                  _opp_bytes_cache, _opp_type,
                  game_idx + _wi,
-                 STATE_CHANNELS_V2, NETWORK_ARCH)
+                 channels, NETWORK_ARCH)
                 for _wi in range(n_workers)
             ]
             _par_results = _pool.map(_episode_worker, _worker_args)
@@ -850,8 +911,8 @@ def train(
             bm_logger.run(agent, game_idx, phase_name="auto")
 
         # ---- Evaluation ----
-        if game_idx % EVAL_INTERVAL == 0 or game_idx == n_games - 1:
-            eval_stats = _evaluate(agent, board_size, mode)
+        if game_idx % eval_every == 0 or game_idx == n_games - 1:
+            eval_stats = _evaluate(agent, board_size, mode, teacher)
             elapsed = time.monotonic() - train_start
             games_done = game_idx - start_game + 1
             gph = games_done / elapsed * 3600 if elapsed > 0 else 0
@@ -859,32 +920,15 @@ def train(
             wr_h   = eval_stats.get("win_rate_vs_heuristic", 0.0)
             ep_len_eval = eval_stats.get("mean_ep_len", float("inf"))
 
-            # F1: FTF uses mean episode length as primary metric (lower = better).
-            # PTS mode still uses WR vs heuristic (higher = better).
-            if mode == MODE_FIRST_TO_FOUR:
-                improved = ep_len_eval < best_ep_len
-                if improved:
-                    best_ep_len = ep_len_eval
-                    best_wr_heuristic = wr_h   # track for logging even if not primary
-                    _save_best(agent, best_dir, wr_h, game_idx)
-                    plateau_count = 0
-                    print(f"  [best] New best ep_len: {ep_len_eval:.1f} (wr_h={wr_h:.2%}) at game {game_idx}")
-                else:
-                    plateau_count += 1
-                    if wr_h > best_wr_heuristic:
-                        best_wr_heuristic = wr_h
+            best_wr_heuristic = max(best_wr_heuristic, wr_h)
+            if best.improve(mode, eval_stats, game_idx):
+                _save_best(agent, best_dir, wr_h, game_idx)
+                plateau_count = 0
+                print(f"  [best] New best at game {game_idx}: ep_len={ep_len_eval:.1f}"
+                      f"  wr_teacher={eval_stats['win_rate_vs_teacher']:.2%}"
+                      f"  margin={eval_stats['margin_vs_teacher']:+.2f}")
             else:
-                _is_better = (wr_h > best_wr_heuristic) or (
-                    wr_h == best_wr_heuristic and agent_elo > best_elo_saved
-                )
-                if _is_better:
-                    best_wr_heuristic = wr_h
-                    best_elo_saved = agent_elo
-                    _save_best(agent, best_dir, wr_h, game_idx)
-                    plateau_count = 0
-                    print(f"  [best] New best WR={wr_h:.2%} ELO={agent_elo:.1f} at game {game_idx}")
-                else:
-                    plateau_count += 1
+                plateau_count += 1
 
             # Plateau-based LR decay
             current_lr, plateau_count = _maybe_decay_lr(
@@ -918,7 +962,8 @@ def train(
                 f"{elapsed:.0f}",
                 f"{gph:.0f}",
                 snap_id,
-            ])
+            ] + ([f"{eval_stats['win_rate_vs_teacher']:.4f}",
+                  f"{eval_stats['margin_vs_teacher']:.3f}"] if has_teacher_columns else []))
             log_file.flush()
 
         # ---- Snapshot ----
@@ -958,6 +1003,17 @@ def train(
             else:
                 print(f"  [pool_gate] Snapshot skipped pool (WR_random={wr_r:.0%} < {MIN_POOL_WR:.0%})")
 
+        # ---- Checkpoint, after the snapshot so that both agree on resuming ----
+        if eval_stats:
+            save_checkpoint(results_run, agent, {
+                "game": game_idx, "elo": agent_elo, "gradient_steps": global_step,
+                "lr": current_lr, "plateau": plateau_count,
+                "best_value": list(best.value), "best_game": best.game,
+                "best_wr_heuristic": best_wr_heuristic,
+                "parent_version_id": parent_version_id,
+                "history": [[h.games_trained, h.win_rate_vs_random, h.elo_rating] for h in history],
+            })
+
         # ---- Progress print ----
         if game_idx % 100 == 0:
             wr_r = eval_stats.get("win_rate_vs_random", 0)
@@ -971,12 +1027,12 @@ def train(
             mode_str = "HUMAN" if is_human_mode else "auto"
             if mode == MODE_FIRST_TO_FOUR:
                 print(f"  game {game_idx:5d}  eps={epsilon:.3f}  lr={current_lr:.1e}"
-                      f"  loss={last_loss:.4f}  ep_len={ep_len_pr:.1f}  best_len={best_ep_len:.1f}"
+                      f"  loss={last_loss:.4f}  ep_len={ep_len_pr:.1f}  best_at={best.game}"
                       f"  wr_heur={wr_h:.2%}  [{mode_str}]  {gph:.0f} g/h  ETA {eta}")
             else:
                 print(f"  game {game_idx:5d}  eps={epsilon:.3f}  lr={current_lr:.1e}"
                       f"  loss={last_loss:.4f}  wr_rand={wr_r:.2%}  wr_heur={wr_h:.2%}"
-                      f"  best={best_wr_heuristic:.2%}  [{mode_str}]  {gph:.0f} g/h  ETA {eta}")
+                      f"  wr_teacher={eval_stats.get('win_rate_vs_teacher', 0):.2%}  best_at={best.game}  [{mode_str}]  {gph:.0f} g/h  ETA {eta}")
 
     log_file.close()
     game_logger.close()
@@ -986,7 +1042,7 @@ def train(
         _pool.close()
         _pool.join()
 
-    final_stats = _evaluate(agent, board_size, mode)
+    final_stats = _evaluate(agent, board_size, mode, teacher)
     # R1: compute Elo before the final freeze so gen_N has a valid elo_rating
     agent_elo = _elo_update(agent_elo, agent, board_size, mode, n_games=40)
     final_stats["elo_rating"] = agent_elo
@@ -1318,6 +1374,17 @@ def _parse_args() -> argparse.Namespace:
                         "search-heavy games and can take 15+ minutes, so raise this "
                         "(e.g. 500) on slow hardware. Diagnostic only — it does not "
                         "affect what the agent learns.")
+    p.add_argument("--channels",       type=int, default=STATE_CHANNELS_V2,
+                   choices=(STATE_CHANNELS_V2, STATE_CHANNELS_V3),
+                   help="Input layers the network sees. Use 12 for points_full: layers 8 and 9 "
+                        "of the 10-layer encoding stop working after the first four in a row.")
+    p.add_argument("--teacher",        type=str, default=None, choices=TEACHERS,
+                   help="Rule-based practice partner (default: the one that fits the mode)")
+    p.add_argument("--teacher-share",  type=float, default=DEFAULT_TEACHER_SHARE,
+                   help="Share of games against the teacher after the warm-up, 0 to 1")
+    p.add_argument("--eval-every",     type=int, default=EVAL_INTERVAL,
+                   help="Games between evaluations and checkpoints. Each evaluation plays "
+                        "several hundred games, so larger values train faster.")
     return p.parse_args()
 
 
@@ -1366,6 +1433,10 @@ def main() -> None:
             elo_start=args.elo_start,
             seed=args.seed,
             benchmark_every=args.benchmark_every,
+            channels=args.channels,
+            teacher=args.teacher,
+            teacher_share=args.teacher_share,
+            eval_every=args.eval_every,
         )
 
 
