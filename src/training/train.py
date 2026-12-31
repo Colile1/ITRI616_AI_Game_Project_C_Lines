@@ -32,6 +32,7 @@ Outputs:
 from __future__ import annotations
 import argparse
 import csv
+import random
 import time
 import uuid
 from datetime import timedelta
@@ -458,6 +459,13 @@ def _clear_quit_signal(results_run: Path) -> None:
             print(f"  [resume] Removed stale mode.txt (was '{sig}')")
 
 
+def _set_seed(seed: int) -> None:
+    """Fix every random generator that training uses."""
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+
 def _restore_pool(board_size: int, run_id: str) -> list:
     """Reload a run's earlier versions as opponents, so a resumed run does not
     spend its next thousand games without them."""
@@ -509,10 +517,7 @@ def train(
     """
     # Reproducibility seed
     if seed is not None:
-        import random as _random
-        _random.seed(seed)
-        np.random.seed(seed)
-        torch.manual_seed(seed)
+        _set_seed(seed)
         print(f"  [seed] Fixed random seed={seed}")
 
     if not 0.0 <= teacher_share <= 1.0:
@@ -659,6 +664,8 @@ def train(
     else:
         _sg_from_resume = 0
     start_game = _sg_override if _sg_override is not None else _sg_from_resume
+    if seed is not None and start_game > 0:
+        _set_seed(seed + start_game)   # or every session would repeat the first one's choices
     # If --load-weights given without --resume, still set epsilon for the offset
     if load_weights and not resume and start_game > 0:
         eps = linear_epsilon(EPS_START, EPS_END, start_game, EPS_DECAY_GAMES)

@@ -144,3 +144,13 @@ def test_R08_bad_settings_stop_at_once(small_run):
         training.train(teacher_share=1.5)
     with pytest.raises(ValueError, match="Unknown teacher"):
         training.train(teacher="nobody")
+
+
+def test_R09_a_resumed_run_does_not_repeat_the_first_choices(small_run, monkeypatch):
+    seeds = []
+    real = training._set_seed
+    monkeypatch.setattr(training, "_set_seed", lambda seed: (seeds.append(seed), real(seed)))
+    small_run(3, seed=1)
+    assert seeds == [1]
+    small_run(6, resume=True, seed=1)
+    assert seeds[-1] == 1 + 3
