@@ -49,6 +49,8 @@ python -m src.training.train --size 8 --mode first_to_four --games 20000 --run-i
 python -m src.training.train --size 8 --mode first_to_four --games 20000 --run-id run_ftf_004 --resume --prev-best results/size_08/run_ftf_003/best/weights.pt --benchmark alphabeta_d4 --workers 4
 ```
 
+To train on a free Colab GPU, see [notebooks](../notebooks/README.md).
+
 Key flags:
 
 | Flag | Description |
@@ -57,12 +59,16 @@ Key flags:
 | `--mode` | `first_to_four` or `points_full` |
 | `--games N` | Total games from 0 (resume picks up from last snapshot) |
 | `--run-id ID` | Run identifier; auto-assigned if omitted |
-| `--resume` | Load latest snapshot and continue |
+| `--resume` | Continue from the last evaluation, or the latest snapshot for older runs |
 | `--prev-best PATH` | Frozen model used as static training opponent |
 | `--workers N` | Parallel episode collection (4 recommended for single run) |
 | `--benchmark NAME` | Fixed eval opponent e.g. `alphabeta_d4` |
 | `--load-weights PATH` | Seed agent weights from a specific file |
 | `--start-game N` | Override starting game counter |
+| `--channels 10\|12` | Input layers. 12 has the corrected points-game layers; 10 matches the published networks |
+| `--teacher NAME` | Rule-based practice opponent. By default the one that fits the game |
+| `--teacher-share X` | Share of games against the teacher after the warm-up, 0 to 1 |
+| `--eval-every N` | Games between evaluations. A stopped run continues from the last one |
 
 ## Evaluate a snapshot
 
