@@ -12,7 +12,7 @@ import { setUpInstall } from "./ui/install.js";
 import { drawPlayers, moveListText, opinion, playerNames, recordText, statusText } from "./ui/panel.js";
 import { drawReview } from "./ui/review-list.js";
 import { decodeGame, encodeGame } from "./ui/share.js";
-import { addResult, loadGame, loadRecord, loadSetup, openStore, saveGame, saveSetup } from "./ui/storage.js";
+import { addResult, loadAside, loadGame, loadRecord, loadSetup, openStore, saveAside, saveGame, saveSetup } from "./ui/storage.js";
 
 const MIN_THINK_MS = 350; // a reply faster than this is easy to miss
 const TWO_PLAYERS = "two-players";
@@ -50,18 +50,24 @@ function draw() {
     grid, names,
     playable: game.humanToMove && !thinking && !replay,
     values: over ? null : overlayValues,
-    marks: { last: game.moves.slice(-1), line: over ? game.winningLine : [], hint: hintCell === null ? [] : [hintCell], ...urgent },
+    marks: { last: game.moves.slice(-1), line: over ? game.winningLine : [], scored: over ? [] : game.gains.flatMap((gain) => gain.cells), hint: hintCell === null ? [] : [hintCell], ...urgent },
   });
   byId("status").textContent = replay
     ? `Move ${replay.step} of ${replay.moves.length}. ${hintCell !== null ? hintNote : ""}${over ? statusText(game, names, false) : ""}`
     : hintCell !== null ? `Try ${cellName(hintCell)}.` : statusText(game, names, thinking);
+  byId("status").classList.toggle("result", over && !replay);
   drawPlayers(byId("players"), game, names, game.mode === MODE_POINTS);
   byId("move-list").textContent = moveListText(game.moves);
   byId("undo").disabled = thinking || game.undoSize === 0;
-  byId("hint").disabled = over || !game.humanToMove || thinking || game.isFriend;
+  byId("hint").hidden = over;
+  byId("hint").disabled = !game.humanToMove || thinking || game.isFriend;
   byId("share").disabled = game.moves.length === 0;
   byId("share").hidden = game.isFriend;
   byId("review-game").hidden = !game.humanResult;
+  byId("new-game").textContent = over ? "Play again" : "New game";
+  byId("change-opponent").hidden = !over;
+  byId("setup").hidden = replay !== null || game.started;
+  drawAside(over);
   byId("show-values").disabled = game.isFriend; // help from the AI would not be fair on a friend
   byId("friend-block").hidden = !game.isFriend || game.humanToMove;
   byId("friend-text").textContent = sendText(game);
@@ -70,6 +76,18 @@ function draw() {
   byId("play-from-here").hidden = game.isFriend; // a friend's game cannot fork
   byId("record").textContent = recordText(loadRecord(store)[game.opponentId], names[game.ai]);
   drawOverlayNotes(names, over);
+}
+
+/** Offer the game that was replaced, except while the visitor is busy with a new one. */
+function drawAside(over) {
+  const kept = knownGame(loadAside(store));
+  const busy = replay || (game.started && !over && !game.isFriend);
+  byId("aside").hidden = !kept || busy;
+  if (!kept) return;
+  const names = playerNames(new Game(details(kept)), config.opponents.find((o) => o.id === kept.opponentId));
+  byId("aside-text").textContent = kept.opponentId === TWO_PLAYERS
+    ? "Your last game for two people is not finished."
+    : `Your last game against ${kept.opponentId === FRIEND ? "a friend" : names[3 - kept.human]} is not finished.`;
 }
 
 function drawOverlayNotes(names, over) {
@@ -116,6 +134,27 @@ async function advance() {
     draw();
     fail(err);
   }
+}
+
+/** Put the unfinished game aside when another takes its place. Input: next - the new game. */
+function keepOldGame(next) {
+  const fragment = loadGame(store); // always the latest unfinished game, also while looking at a shared one
+  const saved = knownGame(fragment);
+  if (!saved) return;
+  const old = new Game(details(saved));
+  if (old.started && !next.continues(old)) saveAside(store, fragment);
+}
+
+/** Go back to the game that was put aside; the present one takes its place there. */
+function bringBack() {
+  const back = new Game(adopt(knownGame(loadAside(store))));
+  saveAside(store, "");
+  keepOldGame(back);
+  clearChildren(byId("page-banner"));
+  closeReview();
+  replay = null;
+  game = back;
+  advance();
 }
 
 /** Keep an unfinished game for the next visit. */
@@ -176,8 +215,16 @@ function startGame() {
   const opponentId = byId("opponent").value;
   const setup = { mode: byId("mode").value, opponentId, side: byId("side").value };
   saveSetup(store, setup);
-  game = new Game({ mode: setup.mode, human: Number(setup.side), opponentId: opponentId === TWO_PLAYERS ? null : opponentId });
+  const next = new Game(details({ mode: setup.mode, human: Number(setup.side), opponentId, moves: [] }));
+  keepOldGame(next);
+  game = next;
   advance();
+}
+
+/** Finish with this opponent and go to the choices. */
+function changeOpponent() {
+  startGame();
+  byId("opponent").focus();
 }
 
 async function showHint() {
@@ -246,12 +293,15 @@ function knownGame(fragment) {
   return known ? found : null;
 }
 
+/** What new Game() needs, from a game as it is written in links and storage. */
+const details = (found) => ({ ...found, opponentId: found.opponentId === TWO_PLAYERS ? null : found.opponentId });
+
 /** Set the choices to match a game. Output: the game's details, ready for new Game(). */
 function adopt(found) {
   byId("mode").value = found.mode;
   fillOpponents(found.mode, found.opponentId);
   byId("side").value = String(found.human);
-  return { ...found, opponentId: found.opponentId === TWO_PLAYERS ? null : found.opponentId };
+  return details(found);
 }
 
 /** Bring back the game that was open when the page was closed. Output: false when there is none. */
@@ -264,26 +314,28 @@ function resumeGame() {
   return true;
 }
 
-/** Open the game in the address bar. Output: false when there is none. */
+/** Open the game in the address bar. Output: false when there is none that works. */
 function openSharedGame() {
   if (!window.location.hash) return false;
   const shared = knownGame(window.location.hash);
   if (!shared) {
-    showBanner(byId("page-banner"), "This game link is incomplete or damaged, so a new game was started instead.");
+    showBanner(byId("page-banner"), "This game link is incomplete or damaged. Ask for it to be sent again.");
     return false;
   }
   closeReview();
-  const details = adopt(shared);
+  const opened = adopt(shared);
   if (shared.opponentId === FRIEND) {
     // A reload must bring back the saved game, not this older position.
     window.history.replaceState(null, "", window.location.pathname);
     replay = null;
-    game = new Game(details);
+    const next = new Game(opened);
+    keepOldGame(next);
+    game = next;
     advance();
     showBanner(byId("page-banner"), welcomeText(game), "info");
     return true;
   }
-  replay = details;
+  replay = opened;
   showReplay(shared.moves.length);
   return true;
 }
@@ -293,6 +345,8 @@ function bindControls() {
   byId("opponent").addEventListener("change", () => { describeSetup(); startGame(); });
   byId("side").addEventListener("change", startGame);
   byId("new-game").addEventListener("click", startGame);
+  byId("change-opponent").addEventListener("click", changeOpponent);
+  byId("bring-back").addEventListener("click", bringBack);
   byId("undo").addEventListener("click", () => { game.undo(); advance(); });
   byId("hint").addEventListener("click", showHint);
   byId("share").addEventListener("click", copyLink);
@@ -306,13 +360,15 @@ function bindControls() {
   byId("step-last").addEventListener("click", () => showReplay(replay.moves.length));
   byId("replay-new").addEventListener("click", startGame);
   byId("play-from-here").addEventListener("click", () => {
+    keepOldGame(game);
     replay = null;
     closeReview();
     game.recorded = true; // a second try from a known position is practice, not a result
     window.history.replaceState(null, "", window.location.pathname);
     advance();
   });
-  window.addEventListener("hashchange", () => { if (!openSharedGame()) startGame(); });
+  // A damaged link must not end the game that is open.
+  window.addEventListener("hashchange", () => { if (!openSharedGame() && replay) startGame(); });
 }
 
 async function main() {
@@ -331,12 +387,11 @@ async function main() {
   fillOpponents(byId("mode").value, saved.opponentId);
   byId("side").value = saved.side === "2" ? "2" : String(PLAYER_1);
   bindControls();
-  if (!openSharedGame()) {
-    const banner = byId("page-banner").textContent;
-    if (!banner && resumeGame()) return;
-    startGame();
-    if (banner) showBanner(byId("page-banner"), banner);
-  }
+  byId("tools").open = window.matchMedia("(min-width: 961px)").matches; // on a phone they would push the page down
+  if (openSharedGame()) return;
+  const problem = byId("page-banner").textContent;
+  if (!resumeGame()) startGame();
+  if (problem) showBanner(byId("page-banner"), problem);
 }
 
 main();

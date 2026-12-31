@@ -19,12 +19,20 @@ export function playerNames(game, opponent) {
 export function statusText(game, names, thinking) {
   const { over, winner, tieBreak } = game.result;
   if (!over) {
-    if (game.isFriend && !game.humanToMove) return "Waiting for your friend.";
-    if (thinking) return `${names[game.ai]} is thinking`;
-    return game.humanToMove && game.opponentId !== null ? "Your turn. Choose an empty cell." : `${names[game.position.toMove]} to move`;
+    const gain = game.gains.find(({ cell }) => cell === game.moves.at(-1));
+    const news = gain ? `${names[gain.player]} scored ${gain.points}. ` : "";
+    return news + turnText(game, names, thinking);
   }
   const headline = RESULT_WORDS[game.humanResult] ?? (winner ? `${names[winner]} wins` : RESULT_WORDS.drew);
   return `${headline}${tieBreak && winner ? " on the tie-break" : ""}.`;
+}
+
+/** Whose turn it is. */
+function turnText(game, names, thinking) {
+  if (game.isFriend && !game.humanToMove) return "Waiting for your friend.";
+  if (thinking) return `${names[game.ai]} is thinking`;
+  if (!game.humanToMove || game.opponentId === null) return `${names[game.position.toMove]} to move`;
+  return game.started ? "Your turn." : "Your turn. Choose an empty cell.";
 }
 
 /** Fill the two player tiles. Inputs: root; game; names; showScores. */
@@ -35,12 +43,16 @@ export function drawPlayers(root, game, names, showScores) {
     const key = document.createElement("span");
     key.className = `piece-key p${player}`;
     const name = document.createElement("span");
+    name.className = "player-name";
     name.textContent = names[player];
     tile.append(key, name);
     if (showScores) {
       const points = document.createElement("span");
       points.className = "player-score";
-      points.textContent = game.scores[player - 1];
+      const gain = document.createElement("small"); // always there, so the tile keeps its height
+      const scored = game.gains.find((one) => one.player === player);
+      gain.textContent = scored ? `+${scored.points}` : "";
+      points.append(String(game.scores[player - 1]), gain);
       tile.append(points);
     }
     return tile;

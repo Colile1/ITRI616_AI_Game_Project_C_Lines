@@ -50,6 +50,12 @@ export function lineLengthsThrough(grid, cell, player) {
   });
 }
 
+/** Cells of every scoring line that runs through a piece. Output: array of cells, each once. */
+export function scoringCells(grid, cell) {
+  const lines = runs(grid, grid[cell]).filter((run) => run.cells.includes(cell) && pointsForLength(run.cells.length) > 0);
+  return [...new Set(lines.flatMap((run) => run.cells))];
+}
+
 /** Points a player gains by taking an empty cell. */
 export function pointsGained(grid, cell, player) {
   return lineLengthsThrough(grid, cell, player).reduce((sum, [n1, n2]) =>

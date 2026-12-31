@@ -5,7 +5,7 @@
 
 import { CELLS, EMPTY, SIZE, cellName } from "../engine/board.js";
 
-const MARKS = ["last", "line", "win", "block", "hint"];
+const MARKS = ["last", "line", "scored", "win", "block", "hint"];
 const KEY_STEPS = { ArrowUp: -SIZE, ArrowDown: SIZE, ArrowLeft: -1, ArrowRight: 1 };
 
 /** Build a div. Inputs: className; text; role. */
@@ -86,8 +86,8 @@ export class BoardView {
 
   /**
    * Draw a position.
-   * Inputs: grid; playable - may the visitor move now; marks - {last, line, win,
-   * block, hint} arrays of cells; values - number per cell or null; names -
+   * Inputs: grid; playable - may the visitor move now; marks - {last, line, scored,
+   * win, block, hint} arrays of cells; values - number per cell or null; names -
    * what to call each player, indexed by player number.
    */
   draw({ grid, playable, marks, values, names }) {
@@ -109,7 +109,7 @@ export class BoardView {
 
   /** Text a screen reader speaks for a cell. */
   describe(cell, owner, active, rating, names) {
-    const words = { last: "last move", line: "deciding line", win: "wins now", block: "must block", hint: "suggested" };
+    const words = { last: "last move", line: "deciding line", scored: "just scored", win: "wins now", block: "must block", hint: "suggested" };
     return [cellName(cell), owner === EMPTY ? "empty" : names[owner],
       ...active.map((mark) => words[mark]), rating === null ? "" : `network rating ${rating} of 100`]
       .filter(Boolean).join(", ");

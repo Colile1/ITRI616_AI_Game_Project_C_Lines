@@ -6,7 +6,7 @@
 
 A line-building board game played against a neural network that learned by playing itself. The network was trained in PyTorch and runs entirely in the visitor's browser, in plain JavaScript.
 
-![The Play page with the network's opinion of every cell switched on](web/images/preview.png)
+![The Play page in the Wood theme](web/images/preview.png)
 
 ## The problem
 

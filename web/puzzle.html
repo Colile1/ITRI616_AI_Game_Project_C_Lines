@@ -44,9 +44,11 @@
         <div id="page-banner"></div>
         <noscript><div class="banner banner-error">This puzzle needs JavaScript. Please turn it on and reload.</div></noscript>
         <div class="play-layout">
+          <div class="play-head">
+            <p class="status-line" id="status" role="status" aria-live="polite">Loading the puzzle</p>
+          </div>
           <div id="board" class="board" role="grid" aria-label="Puzzle board"></div>
           <div class="play-side">
-            <p class="status-line" id="status" role="status" aria-live="polite">Loading the puzzle</p>
             <div class="button-row">
               <button class="btn-primary" type="button" id="share" hidden>Copy result</button>
               <button class="btn-secondary" type="button" id="answer">Show the move</button>

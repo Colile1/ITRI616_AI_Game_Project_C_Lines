@@ -2,6 +2,20 @@
 
 What changed, why, how and how it was checked. Newest first. Entries are added and not rewritten. Plans are in [plans](plans/README.md).
 
+## 1 January 2027: a calmer game screen
+
+- **Why:** changing the opponent threw the game away, the board did not show what scored, and all choices stayed on screen during play. Plan 003, steps 6 to 8.
+- **What:**
+  - An unfinished game that is replaced can be brought back with one press, also after closing the page.
+  - The choices disappear after the first move and return with a new game. Helpers, the move list and the game link share one box, which starts closed on a phone.
+  - The lines scored by the last move of each side light up, with the points beside the score.
+  - A finished game offers Play again, Review and Change opponent.
+  - On a phone the turn and score are above the board. The board is as large as the screen allows on a computer.
+- **How:** `gains`, `started` and `continues` in `web/js/ui/game.js`, and `keepOldGame` and `bringBack` in `web/js/play.js`.
+- **Also fixed:** opening a damaged link used to wipe the saved game. It now shows a message and leaves the game alone.
+- **Checked:** five new tests, and a played-through session at phone and desktop sizes: replace a game, reload, bring it back, open a friend's link and a damaged one, score, lose, change opponent. On a 390 by 664 pixel screen the board ends at pixel 562, so it fits, and it does not move after the first move.
+- **Limit:** only one replaced game is kept, the latest. Tried in a Chromium browser only.
+
 ## 1 January 2027: choose your own look
 
 - **Why:** everybody had the same white board. People like a board that is theirs, and a bright white page is tiring in the evening. Plan 003, steps 3 to 5.
