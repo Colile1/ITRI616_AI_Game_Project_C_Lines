@@ -5,6 +5,7 @@ from typing import Optional
 
 from src.agents.base_agent import BaseAgent
 from src.agents.heuristic_agent import HeuristicAgent
+from src.engine.scoring import compute_scores
 from src.game.env import GameEnv
 from src.training.self_play import play_episode
 
@@ -22,6 +23,7 @@ def evaluate(
     wins = 0
     draws = 0
     total_len = 0
+    total_margin = 0.0
 
     for g in range(n_games):
         if g < n_games // 2:
@@ -33,6 +35,8 @@ def evaluate(
 
         ep_len = env.board.turn
         total_len += ep_len
+        p1_points, p2_points = compute_scores(env.board)
+        total_margin += (p1_points - p2_points) * (1 if agent_player == 1 else -1)
 
         if winner is None:
             draws += 1
@@ -44,4 +48,5 @@ def evaluate(
         "draw_rate": draws / n_games,
         "loss_rate": (n_games - wins - draws) / n_games,
         "mean_ep_len": total_len / n_games,
+        "mean_margin": total_margin / n_games,   # points ahead (+) or behind (-)
     }
