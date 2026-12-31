@@ -36,7 +36,10 @@ jobs:
           - { name: core, args: "tests --ignore=tests/integration --ignore=tests/test_ui_smoke.py" }
           - { name: desktop UI, args: "tests/test_ui_smoke.py" }
           - { name: evaluator, args: "tests/integration/test_evaluator.py" }
-          - { name: training, args: "tests/integration/test_train_smoke.py" }
+          - { name: training 1, args: "tests/integration/test_train_smoke.py -k T01" }
+          - { name: training 2, args: "tests/integration/test_train_smoke.py -k T02" }
+          - { name: training 3, args: "tests/integration/test_train_smoke.py -k T03" }
+          - { name: training 4, args: "tests/integration/test_train_smoke.py -k T04" }
     env:
       SDL_VIDEODRIVER: dummy
     steps:
