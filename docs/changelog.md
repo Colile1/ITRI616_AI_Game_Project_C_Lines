@@ -2,6 +2,25 @@
 
 What changed, why, how and how it was checked. Newest first. Entries are added and not rewritten. Plans are in [plans](plans/README.md).
 
+## 31 December 2026: ready to retrain the points network
+
+- **Why:** the published points network beats no player that counts points. Repairing the practice opponent was not enough, because more was wrong. Plan 002, steps 1 to 6.
+- **Found:** two of the network's ten input layers had the same fault as the old practice opponent. After the first four in a row they marked every empty cell.
+- **What:** corrected input layers (12 instead of 10), practice against the player that counts points, a fairer choice of the best version, and runs that can be stopped and continued. A new notebook needs only "Run all".
+- **How:** `src/game/encoding.py`, `src/training/practice.py`, `src/training/checkpoint.py`, and `scripts/colab_session.py` with `notebooks/colab_train_points.ipynb`. The old ten layers are unchanged, so published networks still work.
+- **Judging:** the best version is chosen by wins against the points player, then by points margin, so a smaller defeat counts as progress. Test games no longer include random exploring moves, so new win rates cannot be compared with older logs.
+- **Pilot:** 1,000 games per setting, each run once.
+
+| Input layers | Games against the points player | Points margin, start to end | Wins against the line builder at the end |
+|---|---|---|---|
+| 10 (old) | 30% | -15.3 to -5.4 | 53% |
+| 12 (new) | 30% | -12.5 to -5.8 | 63% |
+| 12 (new) | 60% | -12.5 to -7.7 | 44% |
+
+- **Choice:** 12 layers and 30% for the full run. The pilot does not show that the new layers help: the first two rows are too close to tell apart. They were chosen because the old ones are known to be wrong. They also take about twice as long to train.
+- **Checked:** the notebook's cells were run on a laptop with a small version of the training: cut off in the middle, continued on an empty machine, and run again after finishing. It has not been run in Colab itself.
+- **Limit:** practice positions are not saved, so a continued run starts with an empty memory and may dip for a short while. The best version is kept.
+
 ## 31 December 2026: daily puzzle
 
 - **Why:** a full game takes a while and there was no reason to come back the next day. Plan 001, step 4.

@@ -23,12 +23,12 @@ The second row was not known when the benchmark finding was written. The third r
 
 | Step | What | Finished when | Status |
 |---|---|---|---|
-| 1 | Correct input layers, as a new 12-layer version | Fast code matches slow code; the old 10 layers are unchanged, so published networks still work | To do |
-| 2 | Practise against the player that counts points | The share of such games can be set, and is respected | To do |
-| 3 | Judge the best version by wins against that player, then by points margin | A smaller defeat counts as progress | To do |
-| 4 | Safe resuming | A stopped run continues at the next evaluation point and keeps its best version | To do |
-| 5 | A short pilot | The points margin against the teacher clearly improves within a few hundred games | To do |
-| 6 | A Colab notebook that needs only "Run all" | It starts, resumes and reports without editing | To do |
+| 1 | Correct input layers, as a new 12-layer version | Fast code matches slow code; the old 10 layers are unchanged, so published networks still work | Done |
+| 2 | Practise against the player that counts points | The share of such games can be set, and is respected | Done |
+| 3 | Judge the best version by wins against that player, then by points margin | A smaller defeat counts as progress | Done |
+| 4 | Safe resuming | A stopped run continues at the next evaluation point and keeps its best version | Done |
+| 5 | A short pilot | The points margin against the teacher clearly improves within a few hundred games | Done: about -14 to -6 points in 1,000 games. See the [change log](../changelog.md) |
+| 6 | A Colab notebook that needs only "Run all" | It starts, resumes and reports without editing | Done |
 | 7 | The full run, `run_pts_006`, 10,000 games | The notebook says it is finished | To do (Colile, in Colab) |
 | 8 | Publish the result | The network plays on the website and has a row in the strength table | To do |
 
