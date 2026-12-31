@@ -121,3 +121,6 @@ a { color: var(--blue-dark); }
 }
 
 a.btn-primary { text-decoration: none; display: inline-block; }
+
+.friend-block { padding: 12px; background: var(--blue-wash); }
+.friend-block .hint { margin: 0 0 8px; color: var(--text); }

@@ -1,27 +1,30 @@
 // File: share.js
 // Purpose: Pack a whole game into a link. The board has 64 cells, so every move
-//          fits in one URL-safe character.
+//          fits in one URL-safe character. The closing mark shows that a link
+//          is whole, and stops chat apps trimming punctuation off the end.
 // Author: Colile
 
 import { MODE_FOUR, MODE_POINTS, PLAYER_1, PLAYER_2, fromMoves } from "../engine/board.js";
 import { outcome } from "../engine/rules.js";
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+const END = "z";
 const MODE_CODES = { p: MODE_POINTS, f: MODE_FOUR };
 
 /** Link fragment for a game. Input: {mode, opponentId, human, moves}. */
 export function encodeGame({ mode, opponentId, human, moves }) {
   const code = Object.keys(MODE_CODES).find((key) => MODE_CODES[key] === mode);
-  return `g=${code}.${human}.${opponentId}.${moves.map((cell) => ALPHABET[cell]).join("")}`;
+  return `g=${code}.${human}.${opponentId}.${moves.map((cell) => ALPHABET[cell]).join("")}.${END}`;
 }
 
 /**
  * Read a link fragment back into a game.
+ * Links made before the closing mark existed still open.
  * Output: {mode, opponentId, human, moves}, or null when the link is damaged or
  * describes a game that could not have been played.
  */
 export function decodeGame(fragment) {
-  const match = /^#?g=([pf])\.([12])\.([\w-]+)\.([\w-]*)$/.exec(fragment);
+  const match = /^#?g=([pf])\.([12])\.([\w-]+)\.([\w-]*)(?:\.z)?$/.exec(fragment);
   if (!match) return null;
   const mode = MODE_CODES[match[1]];
   const moves = [...match[4]].map((char) => ALPHABET.indexOf(char));
