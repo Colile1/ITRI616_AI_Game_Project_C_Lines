@@ -1,6 +1,6 @@
 # tests/
 
-Unit and integration test suite. 72 tests, all passing.
+Unit and integration tests for the Python project. The browser code is tested in `web/`; run those with `npm test`.
 
 ```powershell
 python -m pytest tests/ -v             # all tests

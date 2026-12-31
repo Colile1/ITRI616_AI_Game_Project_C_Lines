@@ -67,7 +67,7 @@ function drawOverlayNotes(names, over) {
     byId("meter-fill").style.width = `${Math.round(share * 100)}%`;
   }
   const notes = [];
-  if (byId("show-values").checked) notes.push("Each number is how good the network thinks that cell is for the player to move. Darker blue is better.");
+  if (byId("show-values").checked) notes.push("The network rates every cell for the player to move: 100 is its favourite, 0 its least favourite.");
   if (byId("show-threats").checked) notes.push("Green outline: completes four in a row now. Red outline: the other side would.");
   byId("overlay-note").textContent = notes.join(" ");
   byId("overlay-note").hidden = notes.length === 0;

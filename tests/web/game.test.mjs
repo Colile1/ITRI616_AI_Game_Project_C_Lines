@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { MODE_FOUR, MODE_POINTS, PLAYER_1, PLAYER_2, cellName, fromMoves, newPosition, play } from "../../web/js/engine/board.js";
 import { pointsGained, score, threats } from "../../web/js/engine/lines.js";
 import { Game } from "../../web/js/ui/game.js";
-import { nextFocus } from "../../web/js/ui/board-view.js";
+import { nextFocus, relativeValues } from "../../web/js/ui/board-view.js";
 import { moveListText, opinion, statusText } from "../../web/js/ui/panel.js";
 import { decodeGame, encodeGame } from "../../web/js/ui/share.js";
 import { addResult, loadRecord, loadSetup } from "../../web/js/ui/storage.js";
@@ -97,4 +97,9 @@ test("status, move list and opinion read correctly", () => {
   assert.match(opinion([2, null], PLAYER_2, names).text, /Rival is far ahead/);
   assert.match(opinion([0, null], PLAYER_1, names).text, /about even/);
   assert.equal(cellName(63), "H8");
+});
+
+test("network ratings run from 0 to 100 and skip taken cells", () => {
+  assert.deepEqual(relativeValues([0.01, null, 0.03, 0.02]), [0, null, 100, 50]);
+  assert.deepEqual(relativeValues([0.5, null]), [100, null]);
 });

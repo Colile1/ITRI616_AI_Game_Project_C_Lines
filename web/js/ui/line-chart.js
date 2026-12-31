@@ -17,7 +17,7 @@ export function lineChart(x, series, { xTitle, yTitle, yMax, format, caption, la
   const figure = document.createElement("figure");
   figure.className = "chart-figure";
   const svg = svgEl("svg", { viewBox: `0 0 ${WIDTH} ${HEIGHT}`, class: "chart line-chart", role: "img", "aria-label": label });
-  const xMax = Math.max(...x);
+  const xMax = Math.ceil(Math.max(...x) / 1000) * 1000;
   const toX = (v) => EDGE.left + (v / xMax) * (WIDTH - EDGE.left - EDGE.right);
   const toY = (v) => HEIGHT - EDGE.bottom - (v / yMax) * (HEIGHT - EDGE.top - EDGE.bottom);
   const text = (content, attrs) => {

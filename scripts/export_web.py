@@ -113,7 +113,9 @@ def export_charts() -> None:
     out = {}
     for mode, run_id in CHART_RUNS.items():
         with open(RESULTS_DIR / SIZE_DIR / run_id / "training_log.csv", newline="") as f:
-            rows = list(csv.DictReader(f))
+            # A resumed run logs some games twice; keep the later attempt.
+            by_game = {int(r["game"]): r for r in csv.DictReader(f)}
+        rows = [by_game[game] for game in sorted(by_game)]
         out[mode] = {"run": run_id, "game": [int(r["game"]) for r in rows]}
         for column in CHART_COLUMNS:
             out[mode][column] = [float(r[column]) if r[column] else None for r in rows]

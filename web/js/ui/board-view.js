@@ -17,6 +17,16 @@ function div(className, text = "", role = null) {
   return el;
 }
 
+/**
+ * Rescale values so the best cell is 100 and the worst is 0. Raw values differ by
+ * hundredths, which a reader cannot compare. Null (taken) cells stay null.
+ */
+export function relativeValues(values) {
+  const known = values.filter((value) => value !== null);
+  const worst = Math.min(...known), spread = Math.max(...known) - worst;
+  return values.map((value) => (value === null ? null : spread === 0 ? 100 : Math.round(100 * (value - worst) / spread)));
+}
+
 /** Where the keyboard focus goes from a cell. Output: cell index, or null for other keys. */
 export function nextFocus(cell, key) {
   const rowStart = cell - (cell % SIZE);
@@ -77,8 +87,7 @@ export class BoardView {
    * what to call each player, indexed by player number.
    */
   draw({ grid, playable, marks, values, names }) {
-    const best = values ? Math.max(...values.filter((v) => v !== null)) : 0;
-    const worst = values ? Math.min(...values.filter((v) => v !== null)) : 0;
+    const ratings = values && relativeValues(values);
     this.cells.forEach((button, cell) => {
       const owner = grid[cell];
       const active = MARKS.filter((mark) => marks[mark]?.includes(cell));
@@ -86,20 +95,19 @@ export class BoardView {
       button.className = ["cell", ...active, isNew ? "dropped" : ""].filter(Boolean).join(" ");
       button.dataset.owner = owner;
       button.setAttribute("aria-disabled", String(!playable || owner !== EMPTY));
-      const value = values?.[cell] ?? null;
-      button.textContent = value === null ? "" : Math.round(value * 100);
-      const strength = value === null || best === worst ? 0 : (value - worst) / (best - worst);
-      button.style.backgroundColor = value === null ? "" : `rgba(26, 115, 232, ${(0.45 * strength ** 3).toFixed(2)})`;
-      button.setAttribute("aria-label", this.describe(cell, owner, active, value, names));
+      const rating = ratings?.[cell] ?? null;
+      button.textContent = rating ?? "";
+      button.style.backgroundColor = rating === null ? "" : `rgba(26, 115, 232, ${(0.45 * (rating / 100) ** 3).toFixed(2)})`;
+      button.setAttribute("aria-label", this.describe(cell, owner, active, rating, names));
     });
     this.shown = grid.slice();
   }
 
   /** Text a screen reader speaks for a cell. */
-  describe(cell, owner, active, value, names) {
+  describe(cell, owner, active, rating, names) {
     const words = { last: "last move", line: "deciding line", win: "wins now", block: "must block", hint: "suggested" };
     return [cellName(cell), owner === EMPTY ? "empty" : names[owner],
-      ...active.map((mark) => words[mark]), value === null ? "" : `value ${Math.round(value * 100)}`]
+      ...active.map((mark) => words[mark]), rating === null ? "" : `network rating ${rating} of 100`]
       .filter(Boolean).join(", ");
   }
 }

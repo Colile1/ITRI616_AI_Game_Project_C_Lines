@@ -158,8 +158,8 @@
  },
  "facts": [
   {
-   "value": "28,000",
-   "label": "games in the longest training chain"
+   "value": "10,000",
+   "label": "practice games behind the best points network"
   },
   {
    "value": "60",
