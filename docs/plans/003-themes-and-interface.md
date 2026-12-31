@@ -52,9 +52,9 @@ In three releases. Each one goes live when its checks pass.
 | 4 | Dark and warm pages | Comfortable in the evening | Every page is readable on each, including the charts, menus and messages | Done |
 | 5 | Make your own | People like a board that is theirs | Every combination passes the contrast test | Done |
 | | **Release C: a better game screen** | | | |
-| 6 | Never lose a game by accident | The worst fault in the present interface | After anything that replaces an unfinished game, one press brings it back | To do |
-| 7 | A calmer play screen | Setting up and playing are different moments, but all controls show all the time | The setup choices disappear after the first move. On a 390 by 664 pixel screen, the board, turn and score fit without scrolling | To do |
-| 8 | Show what happened | Scoring should be visible, and a finished game should lead somewhere | The lines scored by each side's last move light up, with the points. The end of a game offers Play again, Review and Change opponent | To do |
+| 6 | Never lose a game by accident | The worst fault in the present interface | After anything that replaces an unfinished game, one press brings it back | Done |
+| 7 | A calmer play screen | Setting up and playing are different moments, but all controls show all the time | The setup choices disappear after the first move. On a 390 by 664 pixel screen, the board, turn and score fit without scrolling | Done |
+| 8 | Show what happened | Scoring should be visible, and a finished game should lead somewhere | The lines scored by each side's last move light up, with the points. The end of a game offers Play again, Review and Change opponent | Done |
 
 ## How it will work
 
