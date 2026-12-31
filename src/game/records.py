@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import dataclass, field, asdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -98,12 +98,20 @@ def record_path(directory: Path = GAMES_DIR, when: Optional[datetime] = None) ->
     return Path(directory) / f"game_{stamp}.json"
 
 
+def _free_record_path(directory: Path) -> Path:
+    """First unused path from now on, so two quick saves never overwrite each other."""
+    when = datetime.now()
+    while record_path(directory, when).exists():
+        when += timedelta(milliseconds=1)
+    return record_path(directory, when)
+
+
 def save_record(record: GameRecord, directory: Path = GAMES_DIR) -> Optional[Path]:
     """Write *record* to *directory*, pruning old files.  None if the write failed."""
     directory = Path(directory)
     try:
         directory.mkdir(parents=True, exist_ok=True)
-        path = record_path(directory)
+        path = _free_record_path(directory)
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(asdict(record), indent=2))
         os.replace(tmp, path)

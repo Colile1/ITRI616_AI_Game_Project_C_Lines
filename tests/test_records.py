@@ -155,3 +155,15 @@ def test_g12_settings_reject_bad_values_and_fill_gaps(tmp_path):
 
 def test_g13_settings_missing_file_gives_defaults(tmp_path):
     assert load_settings(tmp_path / "absent.json") == DEFAULT_UI_SETTINGS
+
+
+def test_g14_saves_in_the_same_millisecond_are_both_kept(tmp_path, monkeypatch):
+    class FrozenClock(records.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 8, 8, 12, 0, 0, 999000, tzinfo=tz)
+
+    monkeypatch.setattr(records, "datetime", FrozenClock)
+    for i in range(3):
+        records.save_record(_record(p1_score=float(i)), tmp_path)
+    assert [r.p1_score for _, r in records.list_records(tmp_path)] == [2.0, 1.0, 0.0]
