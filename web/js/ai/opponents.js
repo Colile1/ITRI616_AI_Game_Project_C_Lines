@@ -30,15 +30,12 @@ function assistedCells(position, assist) {
   return urgent === null ? null : [urgent];
 }
 
-/**
- * Network move. Early moves vary, so a player cannot win twice by memory; an
- * opponent marked sure (used for hints) always plays its favourite.
- */
-function networkMove(position, model, { assist, sure }, random) {
+/** Network move. Early moves vary, so a player cannot win twice by memory. */
+function networkMove(position, model, { assist }, random) {
   const allowed = assistedCells(position, assist);
   if (allowed?.length === 1) return allowed[0];
   const ranked = rankMoves(position, model).filter(({ cell }) => !allowed || allowed.includes(cell));
-  const choices = !sure && position.moves.length < OPENING_PLIES ? OPENING_CHOICES : 1;
+  const choices = position.moves.length < OPENING_PLIES ? OPENING_CHOICES : 1;
   return pickOne(ranked.slice(0, choices), random).cell;
 }
 

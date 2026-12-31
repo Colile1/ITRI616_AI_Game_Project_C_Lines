@@ -125,9 +125,8 @@ function startGame() {
 
 async function showHint() {
   const mine = turn;
-  const { hint, analyst } = config.modes[game.mode];
   try {
-    const cell = await ask("move", { moves: game.moves, opponent: hint ?? { kind: "network", model: analyst, sure: true } });
+    const cell = await ask("move", { moves: game.moves, opponent: config.modes[game.mode].hint });
     if (mine !== turn) return;
     hintCell = cell;
     draw();

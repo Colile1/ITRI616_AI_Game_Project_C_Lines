@@ -3,7 +3,7 @@
 //          points it adds, minus the best the other side can then do.
 // Author: Colile
 
-import { EMPTY, emptyCells, otherPlayer } from "../engine/board.js";
+import { EMPTY, centreDistance, emptyCells, otherPlayer } from "../engine/board.js";
 import { pointsGained } from "../engine/lines.js";
 import { allBest, pickOne } from "./greedy.js";
 
@@ -13,7 +13,7 @@ function shortlist(grid, player, width) {
   return emptyCells(grid).map((cell) => {
     const gain = pointsGained(grid, cell, player);
     return { cell, gain, worth: gain + pointsGained(grid, cell, foe) };
-  }).sort((a, b) => b.worth - a.worth || a.cell - b.cell).slice(0, width);
+  }).sort((a, b) => b.worth - a.worth || centreDistance(a.cell) - centreDistance(b.cell)).slice(0, width);
 }
 
 /** Best points lead the player can add from here, looking depth moves ahead. */
@@ -34,7 +34,8 @@ function lead(grid, player, depth, width, alpha, beta) {
 }
 
 /**
- * Choose a cell by looking ahead; equal results go to the cell worth more now.
+ * Choose a cell by looking ahead; equal results go to the cell worth
+ * more now, then to the more central one, which keeps more lines open.
  * Inputs: position; options.depth - moves ahead; options.width - moves tried
  * at each step; random - function returning [0, 1).
  */
@@ -47,5 +48,6 @@ export function planPoints({ grid, toMove }, { depth = 4, width = 8 } = {}, rand
     return { ...move, value };
   });
   const top = allBest(moves, (move) => move.value);
-  return pickOne(allBest(top, (move) => move.worth), random).cell;
+  const richest = allBest(top, (move) => move.worth);
+  return pickOne(allBest(richest, (move) => -centreDistance(move.cell)), random).cell;
 }

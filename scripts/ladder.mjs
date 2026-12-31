@@ -3,7 +3,7 @@
 //          one really is. Both sides start half of the games.
 // Author: Colile
 //
-// Usage: node scripts/ladder.mjs [--games 100] [--models DIR] [--opponents FILE] [--out FILE] [--threads N]
+// Usage: node scripts/ladder.mjs [--games 100] [--models DIR] [--opponents FILE] [--out FILE] [--threads N] [--only ID]
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
@@ -78,7 +78,7 @@ async function runPool(jobs, threads) {
 
 /** Read "--name value" pairs from the command line. */
 function readOptions(argv) {
-  const options = { games: 100, models: "web/models", opponents: "web/data/opponents.json", out: null, threads: DEFAULT_THREADS };
+  const options = { games: 100, models: "web/models", opponents: "web/data/opponents.json", out: null, only: null, threads: DEFAULT_THREADS };
   for (let n = 0; n < argv.length; n += 2) options[argv[n].replace(/^--/, "")] = argv[n + 1];
   return { ...options, games: Number(options.games), threads: Number(options.threads) };
 }
@@ -90,7 +90,7 @@ async function main() {
   const batch = 10;
   const jobs = [];
   for (const [mode, rivals] of Object.entries(baselines)) {
-    for (const opponent of opponents.filter((o) => o.mode === mode)) {
+    for (const opponent of opponents.filter((o) => o.mode === mode && (!options.only || o.id === options.only))) {
       for (const rival of rivals) {
         for (let from = 0; from < options.games; from += batch) {
           const seeds = Array.from({ length: Math.min(batch, options.games - from) }, (_, k) => from + k);

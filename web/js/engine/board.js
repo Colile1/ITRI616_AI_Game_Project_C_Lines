@@ -53,3 +53,9 @@ export function emptyCells(grid) {
 export function cellName(cell) {
   return String.fromCharCode(65 + (cell % SIZE)) + (Math.floor(cell / SIZE) + 1);
 }
+
+/** Distance of a cell from the middle of the board; lower is more central. */
+export function centreDistance(cell) {
+  const middle = (SIZE - 1) / 2;
+  return Math.abs(Math.floor(cell / SIZE) - middle) + Math.abs((cell % SIZE) - middle);
+}

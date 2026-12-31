@@ -17,15 +17,42 @@ permissions:
   contents: read
 
 jobs:
-  ladder:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      ids: ${{ steps.read.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: read
+        run: echo "ids=$(jq -c '[.opponents[].id]' web/data/opponents.json)" >> "$GITHUB_OUTPUT"
+
+  play:
+    needs: list
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      matrix:
+        id: ${{ fromJSON(needs.list.outputs.ids) }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: node scripts/ladder.mjs --games 200 --threads 4 --out ladder.json
+      - run: node scripts/ladder.mjs --games 200 --threads 4 --only ${{ matrix.id }} --out ${{ matrix.id }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.id }}
+          path: ${{ matrix.id }}.json
+
+  table:
+    needs: play
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          merge-multiple: true
+      - run: jq -s '{games:.[0].games, results:(map(.results)|add)}' *.json > ladder.out && cat ladder.out && mv ladder.out ladder.json
       - uses: actions/upload-artifact@v4
         with:
           name: ladder
