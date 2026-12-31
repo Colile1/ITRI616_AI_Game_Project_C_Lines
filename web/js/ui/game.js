@@ -2,8 +2,8 @@
 // Purpose: The state of one game, with no page code, so it can be tested alone.
 // Author: Colile
 
-import { PLAYER_1, PLAYER_2, fromMoves, newPosition, otherPlayer, play } from "../engine/board.js";
-import { score } from "../engine/lines.js";
+import { EMPTY, MODE_POINTS, PLAYER_1, PLAYER_2, fromMoves, newPosition, otherPlayer, play } from "../engine/board.js";
+import { pointsGained, score, scoringCells } from "../engine/lines.js";
 import { decidingLine, outcome } from "../engine/rules.js";
 
 export const FRIEND = "friend"; // opponentId of someone playing by link on another device
@@ -23,6 +23,32 @@ export class Game {
   get winningLine() { return decidingLine(this.position.grid, this.result.winner); }
 
   get isFriend() { return this.opponentId === FRIEND; }
+
+  /** True once the visitor has made a move, so there is something to lose. */
+  get started() {
+    const againstComputer = this.opponentId !== null && !this.isFriend;
+    return this.moves.length >= (againstComputer ? this.human : 1); // the second player moves second
+  }
+
+  /**
+   * What the last move of each side scored, in the points game.
+   * Output: array of {player, points, cells}, oldest first; moves that scored nothing are left out.
+   */
+  get gains() {
+    if (this.mode !== MODE_POINTS) return [];
+    const { grid } = this.position;
+    return this.moves.slice(-2).map((cell) => {
+      const before = grid.slice();
+      before[cell] = EMPTY;
+      return { cell, player: grid[cell], points: pointsGained(before, cell, grid[cell]), cells: scoringCells(grid, cell) };
+    }).filter((gain) => gain.points > 0);
+  }
+
+  /** True when this game goes on from another one, such as a friend's reply. */
+  continues(other) {
+    return this.mode === other.mode && this.opponentId === other.opponentId && this.human === other.human
+      && other.moves.every((cell, n) => cell === this.moves[n]);
+  }
 
   /** True when the person at this screen should move now. */
   get humanToMove() {

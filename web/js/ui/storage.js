@@ -7,6 +7,7 @@ const RECORD_KEY = "c-lines.record";
 const SETUP_KEY = "c-lines.setup";
 const PUZZLE_KEY = "c-lines.puzzles";
 const GAME_KEY = "c-lines.game";
+const ASIDE_KEY = "c-lines.aside";
 const LOOK_KEY = "c-lines.look"; // also read by look-boot.js
 
 /** Read a stored object. Output: the object, or {} when absent or unreadable. */
@@ -48,6 +49,10 @@ export const loadRecord = (store) => read(store, RECORD_KEY);
 /** The unfinished game, as a link fragment, or "" when there is none. */
 export const loadGame = (store) => read(store, GAME_KEY).fragment ?? "";
 export const saveGame = (store, fragment) => write(store, GAME_KEY, { fragment });
+
+/** An unfinished game that another one replaced, in the same form. */
+export const loadAside = (store) => read(store, ASIDE_KEY).fragment ?? "";
+export const saveAside = (store, fragment) => write(store, ASIDE_KEY, { fragment });
 
 export const loadPuzzles = (store) => read(store, PUZZLE_KEY);
 

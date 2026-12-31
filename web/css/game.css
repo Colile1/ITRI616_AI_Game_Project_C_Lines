@@ -11,14 +11,22 @@
 .play-layout {
   margin-top: 16px;
   display: grid;
-  grid-template-columns: minmax(0, 620px) minmax(280px, 1fr);
-  gap: 24px;
+  /* As large as fits on the screen without scrolling. */
+  grid-template-columns: minmax(0, clamp(360px, calc(100dvh - 200px), 680px)) minmax(280px, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "board head" "board side";
+  gap: 16px 24px;
   align-items: start;
 }
 
-.play-side { display: flex; flex-direction: column; gap: 16px; }
+.play-head { grid-area: head; display: flex; flex-direction: column; gap: 16px; }
+.play-layout > .board { grid-area: board; }
+.play-side { grid-area: side; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.tools { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px; }
+.tools .hint { margin: 0; }
 
 .status-line { font-size: 17px; margin: 0; min-height: 26px; }
+.status-line.result { font-size: 22px; line-height: 26px; }
 
 .button-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .button-row .btn-secondary, .button-row .btn-primary { padding: 8px 16px; }
@@ -100,7 +108,7 @@
 }
 
 /* Marks differ by line as well as colour: solid, dashed and dotted. */
-.cell.line { background-color: var(--cell-lit); }
+.cell.line, .cell.scored { background-color: var(--cell-lit); }
 .cell.last { box-shadow: inset 0 0 0 2px var(--mark-last), inset 0 0 0 4px var(--mark-rim); }
 .cell.win, .cell.block, .cell.hint { outline: 3px solid var(--mark-win); outline-offset: -3px; box-shadow: inset 0 0 0 5px var(--mark-rim); }
 .cell.block:not(.win) { outline: 3px dashed var(--mark-block); }
@@ -115,7 +123,9 @@
 .players { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border-light); border: 1px solid var(--border-light); }
 .player { background: var(--surface); padding: 12px; display: flex; gap: 8px; align-items: center; min-width: 0; }
 .player.to-move { background: var(--accent-wash); }
-.player-score { font-size: 22px; margin-left: auto; }
+.player-name { min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
+.player-score { font-size: 22px; line-height: 26px; margin-left: auto; text-align: right; }
+.player-score small { display: block; min-height: 16px; font-size: 14px; line-height: 16px; font-weight: 500; color: var(--accent-strong); }
 
 .meter { height: 12px; background: var(--track); }
 .meter > span { display: block; height: 100%; width: 50%; background: var(--accent); transition: width 200ms; }
@@ -133,14 +143,25 @@ a { color: var(--accent-strong); }
   .nav-rail { width: 100%; padding: 0; border-right: none; border-bottom: 1px solid var(--border); }
   .nav-rail ul { display: flex; overflow-x: auto; }
   .nav-rail li a { margin: 0; padding: 0 16px; height: 44px; line-height: 44px; }
-  .play-layout { grid-template-columns: minmax(0, 1fr); }
+  .play-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "board" "side"; }
+  .play-head { gap: 8px; }
 }
 
 @media (max-width: 600px) {
-  .app-bar { padding: 0 16px; }
+  :root { --app-bar-height: 48px; }
+  .app-bar { padding: 0 12px; }
+  .app-bar .look-button { min-height: 0; padding: 5px 12px; }
+  /* The board comes first on a phone. What the game is about follows below it. */
+  .game-card { display: flex; flex-direction: column; }
+  .game-card .intro { order: 1; margin-top: 16px; }
+  .play-layout { margin-top: 0; gap: 8px; }
+  .player { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 8px; padding: 6px 12px; }
+  .player .piece-key { grid-row: 1 / -1; }
+  .player-score { grid-column: 2; margin: 0; text-align: left; font-size: 20px; line-height: 24px; }
+  .player-score small { display: inline; margin-left: 8px; }
   .app-bar .breadcrumb { display: none; }
   .content, .card { padding: 12px; }
-  .btn-primary, .btn-secondary { min-height: 44px; }
+  .content .btn-primary, .content .btn-secondary { min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

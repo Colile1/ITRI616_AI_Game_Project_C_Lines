@@ -35,19 +35,23 @@
       </ul>
     </nav>
     <main class="content">
-      <section class="card">
+      <section class="card game-card">
+        <div class="intro">
         <div class="card-head">
           <h1 class="card-title">Build the best lines on an 8 x 8 board</h1>
           <a href="rules.html">Full rules</a>
         </div>
         <p class="card-body" id="mode-summary"></p>
+        </div>
         <div id="page-banner"></div>
         <noscript><div class="banner banner-error">This game needs JavaScript. Please turn it on and reload.</div></noscript>
         <div class="play-layout">
-          <div id="board" class="board" role="grid" aria-label="Game board"></div>
-          <div class="play-side">
+          <div class="play-head">
             <p class="status-line" id="status" role="status" aria-live="polite">Loading the board</p>
             <div class="players" id="players"></div>
+          </div>
+          <div id="board" class="board" role="grid" aria-label="Game board"></div>
+          <div class="play-side">
             <div class="button-row" id="replay-controls" hidden>
               <button class="btn-secondary" type="button" id="step-first">First</button>
               <button class="btn-secondary" type="button" id="step-back">Back</button>
@@ -65,28 +69,37 @@
               <button class="btn-secondary" type="button" id="undo">Undo</button>
               <button class="btn-secondary" type="button" id="hint">Hint</button>
               <button class="btn-secondary" type="button" id="review-game" hidden>Review this game</button>
-              <button class="btn-secondary" type="button" id="share">Copy game link</button>
+              <button class="btn-secondary" type="button" id="change-opponent" hidden>Change opponent</button>
+            </div>
+            <div class="friend-block" id="aside" hidden>
+              <p class="hint" id="aside-text"></p>
+              <button class="btn-secondary" type="button" id="bring-back">Bring it back</button>
             </div>
             <div class="friend-block" id="review" role="region" aria-label="Game review" hidden></div>
-            <div class="setup shared-settings">
-              <div class="field-group"><label for="mode">Game</label><select id="mode"></select></div>
-              <div class="field-group"><label for="opponent">Opponent</label><select id="opponent"></select></div>
-              <div class="field-group"><label for="side">Who starts</label>
-                <select id="side"><option value="1">You start</option><option value="2">The other side starts</option></select></div>
+            <div id="setup">
+              <div class="setup shared-settings">
+                <div class="field-group"><label for="mode">Game</label><select id="mode"></select></div>
+                <div class="field-group"><label for="opponent">Opponent</label><select id="opponent"></select></div>
+                <div class="field-group"><label for="side">Who starts</label>
+                  <select id="side"><option value="1">You start</option><option value="2">The other side starts</option></select></div>
+              </div>
+              <p class="hint" id="opponent-note"></p>
             </div>
-            <p class="hint" id="opponent-note"></p>
-            <div class="checkbox-group">
-              <label class="checkbox-item"><input type="checkbox" id="show-values"> Show what the network sees</label>
-              <label class="checkbox-item"><input type="checkbox" id="show-threats"> Show four-in-a-row threats</label>
-            </div>
-            <p class="hint" id="overlay-note" hidden></p>
-            <div id="meter-block" hidden>
-              <p class="hint" id="meter-text"></p>
-              <div class="meter" aria-hidden="true"><span id="meter-fill"></span></div>
-            </div>
+            <details class="explainer" id="tools"><summary>Helpers and moves</summary><div class="tools">
+              <div class="checkbox-group">
+                <label class="checkbox-item"><input type="checkbox" id="show-values"> Show what the network sees</label>
+                <label class="checkbox-item"><input type="checkbox" id="show-threats"> Show four-in-a-row threats</label>
+              </div>
+              <p class="hint" id="overlay-note" hidden></p>
+              <div id="meter-block" hidden>
+                <p class="hint" id="meter-text"></p>
+                <div class="meter" aria-hidden="true"><span id="meter-fill"></span></div>
+              </div>
+              <p class="log-view move-list" id="move-list" aria-label="Moves so far"></p>
+              <div class="button-row"><button class="btn-secondary" type="button" id="share">Copy game link</button></div>
+            </div></details>
             <p class="hint" id="record"></p>
             <div class="button-row"><button class="btn-secondary" type="button" id="install" hidden>Install to play offline</button></div>
-            <details class="explainer"><summary>Moves so far</summary><p class="log-view move-list" id="move-list"></p></details>
           </div>
         </div>
       </section>
