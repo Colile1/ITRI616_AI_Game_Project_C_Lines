@@ -1,0 +1,62 @@
+# The full training run of the points network (docs/plans/002-retrain-points.md).
+# Start it by hand. If it is cut off, start it again with the number of the
+# stopped run in continue_from, and it goes on from the last saved point.
+name: Full training
+
+on:
+  workflow_dispatch:
+    inputs:
+      games:
+        description: Games to train in total
+        default: "10000"
+      run_id:
+        description: Name of the training run
+        default: run_pts_006
+      continue_from:
+        description: Number of a stopped GitHub run to continue (leave empty to start new)
+        default: ""
+
+permissions:
+  contents: read
+  actions: read # to fetch the files of a stopped run
+
+concurrency:
+  group: train-${{ inputs.run_id }} # two runs with one name would be mixed up
+
+jobs:
+  train:
+    name: ${{ inputs.run_id }}, ${{ inputs.games }} games
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      GAMES: ${{ inputs.games }}
+      RUN_ID: ${{ inputs.run_id }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt
+      - name: Fetch the stopped run
+        if: inputs.continue_from != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.run_id }}
+          path: backup
+          run-id: ${{ inputs.continue_from }}
+          github-token: ${{ github.token }}
+      # Stops itself before GitHub does, so the files can still be saved.
+      - name: Train
+        run: >
+          timeout --signal=INT --kill-after=120 325m
+          python -u -m scripts.colab_session --backup backup --run-id "$RUN_ID" --games "$GAMES" --
+          --mode points_full --channels 12 --teacher-share 0.3 --eval-every 250 --seed 1
+      - name: Save the files, finished or not
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.run_id }}
+          path: backup
+          retention-days: 90
