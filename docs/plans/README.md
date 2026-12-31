@@ -6,6 +6,6 @@ Each plan is a separate file and is kept after it is finished, so the thinking b
 |---|---|---|---|
 | [App interface](../plan2.md) | Rebuild of the desktop app | May 2026 | Finished |
 | [Improvements](../improvements.md) and [implementation](../implementation-plan.md) | From desktop app to live website | December 2026 | Finished, except the retraining items |
-| [001: A game people come back to](001-useful-to-players.md) | From demo to something useful | December 2026 | In progress |
+| [001: A game people come back to](001-useful-to-players.md) | From demo to something useful | December 2026 | Built. Next: watch five people use it |
 
 What was actually changed, when and why is in the [change log](../changelog.md).

@@ -2,6 +2,14 @@
 
 What changed, why, how and how it was checked. Newest first. Entries are added and not rewritten. Plans are in [plans](plans/README.md).
 
+## 31 December 2026: daily puzzle
+
+- **Why:** a full game takes a while and there was no reason to come back the next day. Plan 001, step 4.
+- **What:** a new page with one puzzle a day, the same for everyone: find the move that forces four in a row. It keeps a run of days on the device, opens earlier puzzles, and copies a result that does not give the answer away.
+- **How:** `scripts/make_puzzles.mjs` plays casual games and keeps positions where exactly one first move wins in two or three moves. It takes about a minute and a half and wrote 366 puzzles, a year's worth. After that they repeat, unless it is run again with a new `--seed`.
+- **Checked:** the tests prove all 366 on every push: one winning first move, no faster win, and the answer always works in time.
+- **Limit:** the day comes from the visitor's own clock, so someone can look ahead by changing it.
+
 ## 31 December 2026: game review
 
 - **Why:** "You lost" teaches nothing. A practice partner is useful when it shows where the game went wrong. Plan 001, step 3.

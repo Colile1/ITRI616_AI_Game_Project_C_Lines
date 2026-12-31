@@ -11,10 +11,14 @@ const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789
 const END = "z";
 const MODE_CODES = { p: MODE_POINTS, f: MODE_FOUR };
 
+/** Moves as text, one character each, and back again. */
+export const packMoves = (moves) => moves.map((cell) => ALPHABET[cell]).join("");
+export const unpackMoves = (text) => [...text].map((char) => ALPHABET.indexOf(char));
+
 /** Link fragment for a game. Input: {mode, opponentId, human, moves}. */
 export function encodeGame({ mode, opponentId, human, moves }) {
   const code = Object.keys(MODE_CODES).find((key) => MODE_CODES[key] === mode);
-  return `g=${code}.${human}.${opponentId}.${moves.map((cell) => ALPHABET[cell]).join("")}.${END}`;
+  return `g=${code}.${human}.${opponentId}.${packMoves(moves)}.${END}`;
 }
 
 /**
@@ -27,7 +31,7 @@ export function decodeGame(fragment) {
   const match = /^#?g=([pf])\.([12])\.([\w-]+)\.([\w-]*)(?:\.z)?$/.exec(fragment);
   if (!match) return null;
   const mode = MODE_CODES[match[1]];
-  const moves = [...match[4]].map((char) => ALPHABET.indexOf(char));
+  const moves = unpackMoves(match[4]);
   try {
     fromMoves(moves);
     if (moves.length && outcome(fromMoves(moves.slice(0, -1)), mode).over) return null;

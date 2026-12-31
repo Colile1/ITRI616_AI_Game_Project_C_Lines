@@ -37,3 +37,16 @@
 | 3 | Presses "Play from here" | Their turn, or the AI's | | |
 
 **Worked if:** they take over from a position and play a move.
+
+## Added in plan 001: everyday players
+
+**Lerato, commuter.** Has five minutes on a train and a patchy connection. Wants something short, and to pick up where she stopped.
+
+**Musa and Anele, friends in different cities.** Chat all day. Want to play each other without installing an account-based app.
+
+| Journey | Path | Worked if |
+|---|---|---|
+| A puzzle on the train | Opens the installed game, solves the puzzle, copies the result to a chat | It works offline and takes under two minutes |
+| An interrupted game | Closes the page halfway, comes back later | The same position is waiting |
+| A game between friends | One moves and sends a link, the other opens it, moves and sends one back | Neither of them needs instructions beyond the page |
+| Learning from a loss | Loses, opens the review, sees the better move, plays on from there | They can say what they would do differently |
