@@ -1,8 +1,8 @@
 # C_lines
 
-**[Play it in your browser](https://colile1.github.io/ITRI616_AI_Game_Project_C_Lines/)** · no install, no account
+**[Play it in your browser](https://colile1.github.io/c-lines/)** · no install, no account
 
-[![CI](https://github.com/Colile1/ITRI616_AI_Game_Project_C_Lines/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Colile1/ITRI616_AI_Game_Project_C_Lines/actions/workflows/ci.yml)
+[![CI](https://github.com/Colile1/c-lines/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Colile1/c-lines/actions/workflows/ci.yml)
 
 A line-building board game played against a neural network that learned by playing itself. The network was trained in PyTorch and runs entirely in the visitor's browser, in plain JavaScript.
 
@@ -10,9 +10,9 @@ A line-building board game played against a neural network that learned by playi
 
 ## The problem
 
-This began as an Artificial Intelligence honours project at North-West University: invent a game, train an agent, show that it improves. It worked, but playing it meant installing Python and PyTorch and downloading a very large repository. In practice, nobody could try it.
+I invented a board game and trained a neural network to play it. The first version was a Python desktop app: playing it meant installing PyTorch and downloading a very large repository, so in practice nobody could try it.
 
-The goal of this version was one link that anyone can open on a phone and play within seconds, at no running cost.
+The goal of this version is one link that anyone can open on a phone and play within seconds, at no running cost.
 
 ## What you can do
 
@@ -20,6 +20,7 @@ The goal of this version was one link that anyone can open on a phone and play w
 - Switch on **Show what the network sees** to get its rating of every cell
 - Ask for a hint, take back moves, and keep a record on your device
 - Send a finished game as a link, step through it, and play on from any point
+- Install it on a phone or computer and play without a connection
 
 The visitors it was designed for are described in [user journeys](docs/user-journeys.md).
 
@@ -36,7 +37,7 @@ flowchart LR
     D --> G[Browser<br>page and AI thread]
 ```
 
-The board becomes ten 8 x 8 grids, a small residual network gives every cell a value, and the AI plays the best legal one. The [learning page](https://colile1.github.io/ITRI616_AI_Game_Project_C_Lines/learned.html) shows the training curves and the measured strength of each opponent.
+The board becomes ten 8 x 8 grids, a small residual network gives every cell a value, and the AI plays the best legal one. The [learning page](https://colile1.github.io/c-lines/learned.html) shows the training curves and the measured strength of each opponent.
 
 ## Decisions worth asking about
 
@@ -46,7 +47,7 @@ The board becomes ten 8 x 8 grids, a small residual network gives every cell a v
 
 **Test the port against the original.** The rules now exist in two languages. Python exports 60 positions with its scores, results, network inputs and outputs, and [the JavaScript must reproduce them](tests/web/golden.test.mjs) on every push.
 
-**Distrust a perfect score.** Training logs said the points network won 100% of games against the rule-based player. New measurements said about a quarter. The original player had a fault that made it stop playing halfway through each game. A second check showed that a one-line rule could match the network's best contribution. [How both were found, and what they change](docs/benchmark-finding.md).
+**Distrust a perfect score.** Training logs said the points network won 100% of games against the rule-based player. New measurements said about a quarter. The original player had a fault that made it stop playing halfway through each game. It is now fixed, and tests check that the practice opponents keep playing. A second check showed that a one-line rule could match the network's best contribution. [How both were found, and what they change](docs/benchmark-finding.md).
 
 **Limit the search by positions, not seconds.** The search opponent stops after a fixed number of positions, so it plays the same on a slow phone as on a fast laptop, and results can be repeated.
 
@@ -58,7 +59,7 @@ The board becomes ten 8 x 8 grids, a small residual network gives every cell a v
 
 ## What I would build next
 
-Retrain points mode against an opponent without the fault, then let the network guide a tree search. The full list, in order, is in [improvements](docs/improvements.md).
+Retrain points mode against the repaired opponents, then let the network guide a tree search. What is planned, and why each change was made, is in [plans](docs/plans/README.md) and the [change log](docs/changelog.md).
 
 ## Run it yourself
 
@@ -77,4 +78,8 @@ Training, the desktop app and the evaluation tools are covered in the [Python gu
 | `tests/` | Python tests, and `tests/web` for the browser code |
 | `models/`, `results/` | Training snapshots, logs and analysis |
 
-Built by Colile Sibanda.
+## Licence
+
+Copyright © 2026 Colile Sibanda. All rights reserved. You are welcome to play the game and read the code. Reusing any of it, including the trained networks, needs my permission. See [LICENSE](LICENSE).
+
+Built by Colile Sibanda. Also by me: [Pipeline Lab](https://colile1.github.io/pipeline-lab/), which tests which data preparation steps actually help a model.
