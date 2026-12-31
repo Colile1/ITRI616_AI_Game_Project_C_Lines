@@ -121,11 +121,12 @@
 .piece-key.p2::before { border-width: 5px; }
 
 .players { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border-light); border: 1px solid var(--border-light); }
-.player { background: var(--surface); padding: 12px; display: flex; gap: 8px; align-items: center; min-width: 0; }
+.player { background: var(--surface); padding: 12px; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 8px; align-items: center; min-width: 0; }
+.player .piece-key { grid-row: 1 / -1; }
 .player.to-move { background: var(--accent-wash); }
 .player-name { min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
-.player-score { font-size: 22px; line-height: 26px; margin-left: auto; text-align: right; }
-.player-score small { display: block; min-height: 16px; font-size: 14px; line-height: 16px; font-weight: 500; color: var(--accent-strong); }
+.player-score { grid-column: 2; font-size: 20px; line-height: 24px; }
+.player-score small { margin-left: 8px; font-size: 14px; font-weight: 500; color: var(--accent-strong); }
 
 .meter { height: 12px; background: var(--track); }
 .meter > span { display: block; height: 100%; width: 50%; background: var(--accent); transition: width 200ms; }
@@ -155,10 +156,7 @@ a { color: var(--accent-strong); }
   .game-card { display: flex; flex-direction: column; }
   .game-card .intro { order: 1; margin-top: 16px; }
   .play-layout { margin-top: 0; gap: 8px; }
-  .player { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 8px; padding: 6px 12px; }
-  .player .piece-key { grid-row: 1 / -1; }
-  .player-score { grid-column: 2; margin: 0; text-align: left; font-size: 20px; line-height: 24px; }
-  .player-score small { display: inline; margin-left: 8px; }
+  .player { padding: 6px 12px; }
   .app-bar .breadcrumb { display: none; }
   .content, .card { padding: 12px; }
   .content .btn-primary, .content .btn-secondary { min-height: 44px; }

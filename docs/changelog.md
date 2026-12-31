@@ -2,6 +2,12 @@
 
 What changed, why, how and how it was checked. Newest first. Entries are added and not rewritten. Plans are in [plans](plans/README.md).
 
+## 1 January 2027: names no longer break in the score box
+
+- **Why:** on the live site, "Apprentice" was split over two lines at some window widths.
+- **What:** the name now stands above the score at every size, as it already did on phones.
+- **Checked:** the longest name with a large score at five widths from 360 to 1366 pixels. The rest of the live site was checked too: all eight themes, every page and a first move.
+
 ## 1 January 2027: a calmer game screen
 
 - **Why:** changing the opponent threw the game away, the board did not show what scored, and all choices stayed on screen during play. Plan 003, steps 6 to 8.
