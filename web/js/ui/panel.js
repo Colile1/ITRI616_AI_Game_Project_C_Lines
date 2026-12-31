@@ -8,7 +8,7 @@ const RESULT_WORDS = { won: "You won", lost: "You lost", drew: "It is a draw" };
 
 /** What to call each player. Output: array indexed by player number. */
 export function playerNames(game, opponent) {
-  if (game.opponentId === null) return ["", "Blue disc", "Black ring"];
+  if (game.opponentId === null) return ["", "Disc", "Ring"];
   const names = ["", "", ""];
   names[game.human] = "You";
   names[game.ai] = game.isFriend ? "Your friend" : opponent.name;

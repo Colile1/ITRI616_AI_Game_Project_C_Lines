@@ -82,7 +82,7 @@ function drawOverlayNotes(names, over) {
   }
   const notes = [];
   if (byId("show-values").checked && !game.isFriend) notes.push("The network rates every cell for the player to move: 100 is its favourite, 0 its least favourite.");
-  if (byId("show-threats").checked) notes.push("Green outline: completes four in a row now. Red outline: the other side would.");
+  if (byId("show-threats").checked) notes.push("Solid outline: completes four in a row now. Dashed outline: the other side would.");
   byId("overlay-note").textContent = notes.join(" ");
   byId("overlay-note").hidden = notes.length === 0;
 }

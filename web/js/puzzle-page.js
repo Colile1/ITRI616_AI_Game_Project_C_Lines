@@ -8,7 +8,7 @@ import { BoardView } from "./ui/board-view.js";
 import { Puzzle, numberFromLink, puzzleDate, resultText, shareText, streak, todaysNumber } from "./ui/puzzle.js";
 import { loadPuzzles, openStore, savePuzzle } from "./ui/storage.js";
 
-const COLOURS = ["", "blue disc", "black ring"];
+const SHAPES = ["", "solid disc", "ring"];
 const byId = (id) => document.getElementById(id);
 const store = openStore();
 const today = todaysNumber();
@@ -22,7 +22,7 @@ let message = "";
 
 const goalText = () => {
   const moves = puzzle.left === 1 ? "now" : `within ${puzzle.left} moves`;
-  return `You are the ${COLOURS[puzzle.solver]}. Get four in a row ${moves}, whatever the other side does.`;
+  return `You are the ${SHAPES[puzzle.solver]}. Get four in a row ${moves}, whatever the other side does.`;
 };
 
 function draw() {
