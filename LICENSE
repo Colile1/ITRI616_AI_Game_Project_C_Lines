@@ -1,0 +1,25 @@
+Copyright (c) 2026 Colile Sibanda. All rights reserved.
+
+This repository is public so that people can play the game and read how it was
+made. It is not open source.
+
+You may:
+  - play the game at the address published in this repository;
+  - read the source code, documents and data here;
+  - link to the game or to this repository, and quote short parts with credit.
+
+Without written permission from Colile Sibanda you may not:
+  - copy, change, publish, sell or host any part of this work, including the
+    source code, text, images, training data and trained networks;
+  - use any part of it in another product or service, or to train a model;
+  - present it, or work based on it, as your own.
+
+GitHub's Terms of Service let GitHub users view and fork public repositories on
+GitHub. This notice does not limit that, and a fork gives no further rights.
+
+Third-party software used to run or build this project keeps its own licence.
+
+The work is provided as is, without warranty of any kind. To the extent the law
+allows, the author is not liable for any loss that comes from using it.
+
+To ask for permission, open an issue in this repository.
