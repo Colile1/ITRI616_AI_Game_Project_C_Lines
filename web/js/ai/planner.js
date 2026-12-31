@@ -34,6 +34,23 @@ function lead(grid, player, depth, width, alpha, beta) {
 }
 
 /**
+ * What a move is worth: the points it adds minus the best the other side can
+ * then do. Inputs: position; cell; options as in planPoints. Output: points.
+ */
+export function rateMove({ grid, toMove }, cell, { depth, width }) {
+  const board = grid.slice();
+  board[cell] = toMove;
+  return pointsGained(grid, cell, toMove) - lead(board, otherPlayer(toMove), depth - 1, width, -Infinity, Infinity);
+}
+
+/** The most valuable move. Output: {cell, value}. */
+export function bestMove(position, { depth, width }) {
+  return shortlist(position.grid, position.toMove, width)
+    .map(({ cell }) => ({ cell, value: rateMove(position, cell, { depth, width }) }))
+    .reduce((a, b) => (b.value > a.value ? b : a));
+}
+
+/**
  * Choose a cell by looking ahead; equal results go to the cell worth
  * more now, then to the more central one, which keeps more lines open.
  * Inputs: position; options.depth - moves ahead; options.width - moves tried

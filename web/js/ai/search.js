@@ -22,7 +22,7 @@ for (const [dr, dc] of DIRECTIONS) {
 }
 
 /** Mutable search board. counts[player][window] is the number of pieces there. */
-class SearchBoard {
+export class SearchBoard {
   constructor(grid) {
     this.grid = new Int8Array(CELLS);
     this.counts = [null, new Uint8Array(windows.length), new Uint8Array(windows.length)];
@@ -61,6 +61,18 @@ class SearchBoard {
       if (!blocks.includes(cell)) blocks.push(cell);
     }
     return { win: -1, blocks };
+  }
+
+  /** Empty cells where the player completes four in a row at once. */
+  finishers(player) {
+    const own = this.counts[player], foe = this.counts[otherPlayer(player)];
+    const cells = [];
+    for (let w = 0; w < windows.length; w++) {
+      if (own[w] !== FOUR - 1 || foe[w]) continue;
+      const cell = windows[w].find((c) => this.grid[c] === EMPTY);
+      if (!cells.includes(cell)) cells.push(cell);
+    }
+    return cells;
   }
 
   /** How much a cell matters to both sides; used to try good moves first. */

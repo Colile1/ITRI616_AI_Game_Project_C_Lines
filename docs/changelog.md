@@ -2,6 +2,16 @@
 
 What changed, why, how and how it was checked. Newest first. Entries are added and not rewritten. Plans are in [plans](plans/README.md).
 
+## 31 December 2026: game review
+
+- **Why:** "You lost" teaches nothing. A practice partner is useful when it shows where the game went wrong. Plan 001, step 3.
+- **What:** "Review this game" lists up to three costly moves, each with a better one. "Show me" opens the position, and "Play from here" lets the player try again.
+- **How:** in first-to-four, a new solver (`web/js/ai/solver.js`) proves forced wins up to three moves ahead. In the points game, each move is compared with the best one the planner finds four moves ahead (`web/js/ai/review.js`).
+- **Changed after testing it:** a player who drifted into a loss without one clear mistake was told nothing was wrong. The review now shows where the game slipped away and what the Searcher would have played.
+- **Also changed:** games continued with "Play from here" no longer count in the record, because they start from a known position.
+- **Checked:** the solver agrees with a slow brute-force check on 120 positions. Reviews took about a second or less in the browser.
+- **Limit:** a win that needs more than three moves is not seen.
+
 ## 31 December 2026: play a friend by link
 
 - **Why:** two people could only play on one screen. Plan 001, step 2.
