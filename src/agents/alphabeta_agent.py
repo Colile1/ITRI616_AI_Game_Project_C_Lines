@@ -14,6 +14,9 @@ Evaluation function (from each player's perspective):
        + W_line  * (own_line_score - opp_line_score)
        + W_mob   * (own_mobility - opp_mobility)
 
+In points_full mode a four does not end the game: the search runs on to the full
+board and scores positions by the points difference alone.
+
 Move ordering: immediate-win / immediate-block first, then centre cells, then
 cells adjacent to existing pieces, then the rest.
 """
@@ -27,12 +30,16 @@ import numpy as np
 
 from src.agents.base_agent import BaseAgent
 from src.engine.board import Board, clone_board
-from src.engine.rules import apply_placement, legal_placements, check_terminal_mode1
+from src.engine.rules import (
+    apply_placement, legal_placements, makes_run_of_length,
+    check_terminal_mode1, check_terminal_mode2,
+)
 from src.engine.scoring import score_board
 from src.game.encoding import index_to_action, action_to_index
 from src.config import (
     PLAYER_1, PLAYER_2, EMPTY,
     BENCHMARK_DEPTH_BY_SIZE, BENCHMARK_EVAL_WEIGHTS,
+    MODE_FIRST_TO_FOUR, MODE_POINTS_FULL,
 )
 
 _DIRECTIONS = [(0, 1), (1, 0), (1, 1), (1, -1)]
@@ -85,33 +92,11 @@ def _count_open_k(grid: np.ndarray, player: int, n: int, k: int) -> int:
 
 
 def _has_immediate_win(grid: np.ndarray, player: int, n: int) -> list[tuple[int, int]]:
-    wins = []
-    for r in range(n):
-        for c in range(n):
-            if grid[r, c] != EMPTY:
-                continue
-            grid[r, c] = player
-            if _player_has_run_4(grid, player, n):
-                wins.append((r, c))
-            grid[r, c] = EMPTY
-    return wins
-
-
-def _player_has_run_4(grid: np.ndarray, player: int, n: int) -> bool:
-    for dr, dc in _DIRECTIONS:
-        for r in range(n):
-            for c in range(n):
-                if grid[r, c] != player:
-                    continue
-                cnt = 0
-                nr, nc = r, c
-                while 0 <= nr < n and 0 <= nc < n and grid[nr, nc] == player:
-                    cnt += 1
-                    if cnt >= 4:
-                        return True
-                    nr += dr
-                    nc += dc
-    return False
+    """Empty cells where *player* completes a run of 4 or more through that cell."""
+    return [
+        (r, c) for r in range(n) for c in range(n)
+        if grid[r, c] == EMPTY and makes_run_of_length(grid, r, c, player, n, 4)
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -170,12 +155,14 @@ def _alphabeta(
     root_player: int,
     weights: dict,
     deadline: float,
+    mode: str = MODE_FIRST_TO_FOUR,
 ) -> float:
     if time.monotonic() > deadline:
         raise TimeoutError
 
     n = board.size
-    done, winner = check_terminal_mode1(board)
+    points = mode == MODE_POINTS_FULL
+    done, winner = check_terminal_mode2(board) if points else check_terminal_mode1(board)
     if done:
         if winner == root_player:
             return 10000.0
@@ -185,6 +172,9 @@ def _alphabeta(
             return -10000.0
 
     if depth == 0:
+        if points:
+            return (score_board(board.grid, root_player, n)
+                    - score_board(board.grid, _other(root_player), n))
         return _evaluate_fast(board.grid, root_player, n, weights)
 
     moves = legal_placements(board)
@@ -196,7 +186,7 @@ def _alphabeta(
         for r, c in ordered:
             child = apply_placement(board, r, c)
             score = _alphabeta(child, depth - 1, alpha, beta, False,
-                               root_player, weights, deadline)
+                               root_player, weights, deadline, mode)
             value = max(value, score)
             alpha = max(alpha, value)
             if alpha >= beta:
@@ -207,7 +197,7 @@ def _alphabeta(
         for r, c in ordered:
             child = apply_placement(board, r, c)
             score = _alphabeta(child, depth - 1, alpha, beta, True,
-                               root_player, weights, deadline)
+                               root_player, weights, deadline, mode)
             value = min(value, score)
             beta = min(beta, value)
             if beta <= alpha:
@@ -234,7 +224,9 @@ class AlphaBetaAgent(BaseAgent):
         depth: Optional[int] = None,
         weights: Optional[dict] = None,
         max_think_sec: float = MAX_THINK_SEC,
+        mode: str = MODE_FIRST_TO_FOUR,
     ):
+        self._mode = mode
         self._board_size = board_size
         # Default depth: 2 (fast) instead of 4 (very slow in Python)
         self._depth = depth if depth is not None else 2
@@ -259,8 +251,8 @@ class AlphaBetaAgent(BaseAgent):
 
         ordered = _order_moves(board, moves, player)
 
-        # Immediate win — no search needed
-        wins = _has_immediate_win(board.grid, player, n)
+        # Immediate win — no search needed (in points mode a four is not a win)
+        wins = [] if self._mode == MODE_POINTS_FULL else _has_immediate_win(board.grid, player, n)
         if wins:
             return action_to_index(wins[0][0], wins[0][1], n)
 
@@ -273,7 +265,7 @@ class AlphaBetaAgent(BaseAgent):
                 child = apply_placement(board, r, c)
                 score = _alphabeta(
                     child, self._depth - 1, -_INF, _INF,
-                    False, player, self._weights, deadline,
+                    False, player, self._weights, deadline, self._mode,
                 )
             except TimeoutError:
                 break   # return best found so far

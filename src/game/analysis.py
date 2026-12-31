@@ -296,6 +296,7 @@ def suggest_move_detailed(
             board_size=board.size,
             depth=HINT_SEARCH_DEPTH,
             max_think_sec=HINT_MAX_THINK_SEC,
+            mode=mode,
         )
         searcher.set_board(board)
         idx = searcher.select_action(np.zeros(1, dtype=np.float32), mask)
