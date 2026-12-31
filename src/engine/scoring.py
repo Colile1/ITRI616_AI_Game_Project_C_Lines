@@ -26,6 +26,28 @@ def score_board(grid: np.ndarray, player: int, n: int) -> float:
     return total
 
 
+def points_gained(grid: np.ndarray, row: int, col: int, player: int, n: int) -> float:
+    """Points *player* adds by placing on the empty cell (row, col).
+
+    Looks only along the four lines through the cell, so it equals the change in
+    score_board at a fraction of the cost.
+    """
+    total = 0.0
+    for dr, dc in _DIRECTIONS:
+        arms = []
+        for sign in (1, -1):
+            length, r, c = 0, row + sign * dr, col + sign * dc
+            while 0 <= r < n and 0 <= c < n and grid[r, c] == player:
+                length += 1
+                r += sign * dr
+                c += sign * dc
+            arms.append(length)
+        joined = arms[0] + arms[1] + 1
+        if joined >= MIN_SCORING_LENGTH:
+            total += score_for_length(joined) - score_for_length(arms[0]) - score_for_length(arms[1])
+    return total
+
+
 def _score_direction(grid: np.ndarray, player: int, n: int, dr: int, dc: int) -> float:
     """Score all maximal runs in a single direction across the full grid."""
     visited = np.zeros((n, n), dtype=bool)

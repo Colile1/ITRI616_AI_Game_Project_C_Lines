@@ -11,7 +11,7 @@ import numpy as np
 
 from src.agents.base_agent import BaseAgent
 from src.engine.board import Board
-from src.engine.scoring import score_board
+from src.engine.scoring import points_gained
 from src.game.encoding import index_to_action
 from src.config import PLAYER_1, PLAYER_2
 
@@ -27,19 +27,6 @@ _TIE_EPSILON = 1e-9
 def _other(player: int) -> int:
     """Return the opposing player id."""
     return PLAYER_2 if player == PLAYER_1 else PLAYER_1
-
-
-def marginal_score(grid: np.ndarray, row: int, col: int, player: int,
-                   n: int, base: float) -> float:
-    """marginal_score
-    Purpose: Score gained by *player* from placing one stone at (row, col).
-    Inputs:  grid (n×n int array), row/col (int cell), player (int id),
-             n (int board size), base (float — player's score before the move).
-    Output:  float — player's score after the hypothetical move minus base.
-    """
-    trial = grid.copy()
-    trial[row, col] = player
-    return score_board(trial, player, n) - base
 
 
 class PointsHeuristicAgent(BaseAgent):
@@ -81,15 +68,13 @@ class PointsHeuristicAgent(BaseAgent):
 
         me = board.current_player
         opp = _other(me)
-        base_me = score_board(board.grid, me, n)
-        base_opp = score_board(board.grid, opp, n)
 
         best_value = -np.inf
         best_indices: list[int] = []
         for idx in legal_indices:
             row, col = index_to_action(int(idx), n)
-            own_gain = marginal_score(board.grid, row, col, me, n, base_me)
-            denied = marginal_score(board.grid, row, col, opp, n, base_opp)
+            own_gain = points_gained(board.grid, row, col, me, n)
+            denied = points_gained(board.grid, row, col, opp, n)
             value = own_gain + self._defense_weight * denied
 
             if value > best_value + _TIE_EPSILON:

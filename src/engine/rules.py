@@ -68,7 +68,7 @@ def legal_removals(board: Board, player: int) -> list[tuple[int, int]]:
 # Terminal detection
 # ---------------------------------------------------------------------------
 
-def _has_run_of_length(grid, player: int, n: int, length: int) -> bool:
+def has_run_of_length(grid, player: int, n: int, length: int) -> bool:
     """True iff *player* has any run >= *length* in any direction."""
     directions = [(0, 1), (1, 0), (1, 1), (1, -1)]
     for dr, dc in directions:
@@ -116,7 +116,7 @@ def check_terminal_mode1(board: Board) -> tuple[bool, Optional[int]]:
     n = board.size
     # Check the player who just moved (previous player) for a win
     last_player = _other(board.current_player)
-    if _has_run_of_length(board.grid, last_player, n, 4):
+    if has_run_of_length(board.grid, last_player, n, 4):
         return True, last_player
     # Check if board is full
     if not any(board.grid[r, c] == EMPTY for r in range(n) for c in range(n)):

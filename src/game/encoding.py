@@ -4,9 +4,12 @@ from __future__ import annotations
 import numpy as np
 
 from src.engine.board import Board
-from src.config import EMPTY, PLAYER_1, PLAYER_2, MIN_SCORING_LENGTH, STATE_CHANNELS_V1
+from src.engine.rules import has_run_of_length, makes_run_of_length
+from src.engine.scoring import points_gained
+from src.config import EMPTY, PLAYER_1, PLAYER_2, MIN_SCORING_LENGTH, STATE_CHANNELS_V3
 
 _DIRECTIONS = [(0, 1), (1, 0), (1, 1), (1, -1)]
+POINTS_SCALE = 0.25   # a move rarely adds more than 4 points
 
 
 def action_to_index(row: int, col: int, n: int) -> int:
@@ -104,16 +107,31 @@ def _compute_open4_threats(grid: np.ndarray, player: int, n: int) -> np.ndarray:
 
 
 def _compute_immediate_wins(grid: np.ndarray, player: int, n: int) -> np.ndarray:
-    """Binary (n,n) plane — 1 at empty cells where placing wins immediately."""
+    """Binary (n,n) plane — 1 at empty cells where placing wins immediately.
+
+    Known fault, kept because the published 10-layer networks learned with it:
+    once *player* owns a four, every empty cell is marked. That cannot happen in
+    first-to-four; in the points game use the 12-layer encoding instead.
+    """
+    if has_run_of_length(grid, player, n, 4):
+        return (grid == EMPTY).astype(np.float32)
+    return _compute_four_cells(grid, player, n)
+
+
+def _compute_four_cells(grid: np.ndarray, player: int, n: int) -> np.ndarray:
+    """Binary (n,n) plane — 1 at empty cells where placing makes a line of 4 or more."""
     plane = np.zeros((n, n), dtype=np.float32)
-    for r in range(n):
-        for c in range(n):
-            if grid[r, c] != EMPTY:
-                continue
-            grid[r, c] = player
-            if _player_has_run_4(grid, player, n):
-                plane[r, c] = 1.0
-            grid[r, c] = EMPTY
+    for r, c in zip(*np.where(grid == EMPTY)):
+        if makes_run_of_length(grid, r, c, player, n, 4):
+            plane[r, c] = 1.0
+    return plane
+
+
+def _compute_points_on_offer(grid: np.ndarray, player: int, n: int) -> np.ndarray:
+    """(n,n) plane — points each empty cell adds for *player*, scaled to about 0..1."""
+    plane = np.zeros((n, n), dtype=np.float32)
+    for r, c in zip(*np.where(grid == EMPTY)):
+        plane[r, c] = points_gained(grid, r, c, player, n) * POINTS_SCALE
     return plane
 
 
@@ -121,23 +139,6 @@ def _compute_immediate_losses(grid: np.ndarray, player: int, n: int) -> np.ndarr
     """Binary (n,n) plane — 1 at empty cells where the opponent would win if they played there."""
     opp = PLAYER_2 if player == PLAYER_1 else PLAYER_1
     return _compute_immediate_wins(grid, opp, n)
-
-
-def _player_has_run_4(grid: np.ndarray, player: int, n: int) -> bool:
-    for dr, dc in _DIRECTIONS:
-        for r in range(n):
-            for c in range(n):
-                if grid[r, c] != player:
-                    continue
-                cnt = 0
-                nr, nc = r, c
-                while 0 <= nr < n and 0 <= nc < n and grid[nr, nc] == player:
-                    cnt += 1
-                    if cnt >= 4:
-                        return True
-                    nr += dr
-                    nc += dc
-    return False
 
 
 # ---------------------------------------------------------------------------
@@ -149,6 +150,7 @@ def state_to_tensor(board: Board, n_channels: int | None = None) -> np.ndarray:
 
     n_channels=6  → legacy v1 encoding (6 channels)
     n_channels=10 → v2 encoding (10 channels, default)
+    n_channels=12 → v3 encoding for the points game
 
     Ch 0 — current player's pieces
     Ch 1 — opponent's pieces
@@ -160,6 +162,10 @@ def state_to_tensor(board: Board, n_channels: int | None = None) -> np.ndarray:
     Ch 7 — opponent's open-4 threats               [v2 only]
     Ch 8 — cells where current player wins now      [v2 only]
     Ch 9 — cells where opponent would win now       [v2 only]
+
+    In v3, Ch 8 and 9 stay correct after the first four in a row, and:
+    Ch 10 — points each cell adds for the current player
+    Ch 11 — points each cell adds for the opponent
     """
     from src.config import STATE_CHANNELS_V2
     if n_channels is None:
@@ -183,8 +189,13 @@ def state_to_tensor(board: Board, n_channels: int | None = None) -> np.ndarray:
     if n_channels >= 10:
         ch6 = _compute_open4_threats(grid, cur, n)
         ch7 = _compute_open4_threats(grid, opp, n)
-        ch8 = _compute_immediate_wins(grid, cur, n)
-        ch9 = _compute_immediate_losses(grid, cur, n)
-        channels.extend([ch6, ch7, ch8, ch9])
+        if n_channels == STATE_CHANNELS_V3:
+            channels.extend([ch6, ch7])
+            channels.extend(_compute_four_cells(grid, p, n) for p in (cur, opp))
+            channels.extend(_compute_points_on_offer(grid, p, n) for p in (cur, opp))
+        else:
+            ch8 = _compute_immediate_wins(grid, cur, n)
+            ch9 = _compute_immediate_losses(grid, cur, n)
+            channels.extend([ch6, ch7, ch8, ch9])
 
     return np.stack(channels, axis=0)
