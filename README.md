@@ -18,6 +18,7 @@ The goal of this version is one link that anyone can open on a phone and play wi
 
 - Play two modes against eight opponents, or against someone next to you
 - Switch on **Show what the network sees** to get its rating of every cell
+- Choose a look: wood, glass, marble, green, black and white and more, or mix your own board, pieces and page
 - Solve a [daily puzzle](https://colile1.github.io/c-lines/puzzle.html): one move forces the win, and only one
 - Play a friend on another device by sending a link back and forth
 - Review a finished game: see the moves that cost you most, and replay from there

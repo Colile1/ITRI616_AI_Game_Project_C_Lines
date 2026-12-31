@@ -180,10 +180,10 @@
 }
 
 [data-board="wood"] {
-  --cell-a: #efd5a7;
+  --cell-a: #fbe9c6;
   --cell-b: #b27a48;
   --cell-lit: #ffe98f;
-  --cell-hover: #f8e6c0;
+  --cell-hover: #fff6de;
   --cell-edge: #a06a3c;
   --cell-gap: 0px;
   --cell-radius: 0px;
