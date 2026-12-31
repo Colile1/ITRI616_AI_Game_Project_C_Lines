@@ -1,123 +1,80 @@
-# C_lines — ITRI 616 Mini-Project
+# C_lines
 
-**Author:** Colile Sibanda · North-West University · 2026
+**[Play it in your browser](https://colile1.github.io/ITRI616_AI_Game_Project_C_Lines/)** · no install, no account
 
-C_lines is a two-player strategy board game on a flat 8×8 grid where players freely place pieces and the first to form four in a row wins (*First-to-Four* mode). A Deep Q-Network (DQN) agent learns to play through self-play and is snapshotted at regular intervals — each snapshot becomes a selectable difficulty level in the UI.
+[![CI](https://github.com/Colile1/ITRI616_AI_Game_Project_C_Lines/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Colile1/ITRI616_AI_Game_Project_C_Lines/actions/workflows/ci.yml)
 
----
+A line-building board game played against a neural network that learned by playing itself. The network was trained in PyTorch and runs entirely in the visitor's browser, in plain JavaScript.
 
-## Quick Start
+![The Play page with the network's opinion of every cell switched on](web/images/preview.png)
 
-```powershell
-# Install dependencies
-pip install torch pygame matplotlib numpy
+## The problem
 
-# Play vs trained agent
-python -m src.ui.app
+This began as an Artificial Intelligence honours project at North-West University: invent a game, train an agent, show that it improves. It worked, but playing it meant installing Python and PyTorch and downloading a very large repository. In practice, nobody could try it.
 
-# Train a fresh agent (8x8, First-to-Four, 10,000 games)
-python -m src.training.train --size 8 --mode first_to_four --games 10000 --benchmark alphabeta_d4
+The goal of this version was one link that anyone can open on a phone and play within seconds, at no running cost.
 
-# Run the showcase training script (denser logging, parallel workers)
-python train_showcase.py
+## What you can do
 
-# Run tests
-python -m pytest tests/ -v
+- Play two modes against eight opponents, or against someone next to you
+- Switch on **Show what the network sees** to get its rating of every cell
+- Ask for a hint, take back moves, and keep a record on your device
+- Send a finished game as a link, step through it, and play on from any point
+
+The visitors it was designed for are described in [user journeys](docs/user-journeys.md).
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Self-play training<br>Python, PyTorch] --> B[Snapshots]
+    B --> C[Exporter<br>8-bit weights]
+    C --> D[Static site<br>GitHub Pages]
+    A --> E[Golden positions]
+    E --> F[JavaScript tests]
+    D --> F
+    D --> G[Browser<br>page and AI thread]
 ```
 
----
+The board becomes ten 8 x 8 grids, a small residual network gives every cell a value, and the AI plays the best legal one. The [learning page](https://colile1.github.io/ITRI616_AI_Game_Project_C_Lines/learned.html) shows the training curves and the measured strength of each opponent.
 
-## Proven Results
+## Decisions worth asking about
 
-| Metric | Game 0 | Game 7,000 | Game 9,000 |
-|--------|--------|-----------|-----------|
-| Episode length | 33.3 moves | 9.9 moves | **8.9 moves (−73%)** |
-| Win rate vs random | 48.5% | **100%** | 100% |
-| Win rate vs AlphaBeta-4 | 0% | 3% | **50%** |
-| Elo rating | 790 | 744 | 783 |
+**Run the network in the browser, not on a server.** Free servers sleep when idle and would make the first visitor wait. A static site is always awake, costs nothing and keeps games private. The cost is that weights must be small, so they are stored as 8-bit integers: 832 KB instead of 3.4 MB. Over 400 test positions the small networks chose the same move as the originals 96.5% to 100% of the time.
 
----
+**Write the forward pass by hand.** A general runtime is a download of several megabytes for one small network. The [replacement](web/js/ai/network.js) is 120 lines with no dependencies.
 
-## Project Structure
+**Test the port against the original.** The rules now exist in two languages. Python exports 60 positions with its scores, results, network inputs and outputs, and [the JavaScript must reproduce them](tests/web/golden.test.mjs) on every push.
 
-```
-C_lines/
-├── src/                    # All source code
-│   ├── agents/             # DQN, AlphaBeta, MCTS, Heuristic, Random agents
-│   ├── engine/             # Board, rules, scoring (pure functions, no ML)
-│   ├── game/               # GameEnv (Gym-style), 10-channel state encoding
-│   ├── training/           # Training loop, replay buffer, self-play, snapshots
-│   ├── evaluation/         # Elo tracker, evaluator, plot generation
-│   ├── ui/                 # PyGame interface, menus, level select, board view
-│   ├── versioning/         # Snapshot metadata, model registry, migration
-│   └── config.py           # Single source of truth for all hyperparameters
-├── tests/                  # Unit + integration tests (72 tests, all passing)
-├── scripts/                # Utility scripts (eval demo, figure generation)
-├── docs/deliverables/      # Technical report, slides outline, project docs
-├── results/size_08/        # Training logs, figures, best-model checkpoints
-├── models/size_08/         # Snapshot weights and metadata per run
-├── train_showcase.py       # One-command showcase training script
-├── benchmark_workers.py    # Worker speedup benchmark
-└── plot_progress.py        # Regenerate all training figures
+**Distrust a perfect score.** Training logs said the points network won 100% of games against the rule-based player. New measurements said about a quarter. The original player had a fault that made it stop playing halfway through each game. A second check showed that a one-line rule could match the network's best contribution. [How both were found, and what they change](docs/benchmark-finding.md).
+
+**Limit the search by positions, not seconds.** The search opponent stops after a fixed number of positions, so it plays the same on a slow phone as on a fast laptop, and results can be repeated.
+
+## Limits
+
+- The networks alone are beatable. The strongest opponents use calculation, and the site says which is which.
+- Starting first is a large advantage in first-to-four.
+- Records are stored in the browser and do not follow you to another device.
+
+## What I would build next
+
+Retrain points mode against an opponent without the fault, then let the network guide a tree search. The full list, in order, is in [improvements](docs/improvements.md).
+
+## Run it yourself
+
+```bash
+npm start     # serves the site at http://localhost:8000 (needs Python)
+npm test      # needs Node 22, installs nothing
 ```
 
----
+Training, the desktop app and the evaluation tools are covered in the [Python guide](docs/training.md).
 
-## Training CLI Reference
+| Folder | Contents |
+|---|---|
+| `web/` | The website: `js/engine` rules, `js/ai` network and search, `js/ui` page pieces |
+| `src/` | Python engine, agents, training and desktop app |
+| `scripts/` | Exporter, strength tournament, evaluation tools |
+| `tests/` | Python tests, and `tests/web` for the browser code |
+| `models/`, `results/` | Training snapshots, logs and analysis |
 
-```powershell
-# Basic training
-python -m src.training.train --size 8 --mode first_to_four --games 10000
-
-# Resume a previous run
-python -m src.training.train --size 8 --mode first_to_four --games 20000 --run-id run_ftf_004 --resume
-
-# Resume with parallel workers (faster, uses multiple CPU cores)
-python -m src.training.train --size 8 --mode first_to_four --games 20000 --run-id run_ftf_004 --resume --workers 4
-
-# Use the best model from a previous run as the training opponent
-python -m src.training.train --size 8 --mode first_to_four --games 20000 --run-id run_ftf_004 --resume --prev-best results/size_08/run_ftf_003/best/weights.pt --benchmark alphabeta_d4 --workers 4
-```
-
-Key flags:
-
-| Flag | Description |
-|------|-------------|
-| `--size N` | Board size (8–12) |
-| `--mode` | `first_to_four` or `points_full` |
-| `--games N` | Total games from 0 (resume picks up from last snapshot) |
-| `--run-id ID` | Run identifier; auto-assigned if omitted |
-| `--resume` | Load latest snapshot and continue |
-| `--prev-best PATH` | Frozen model used as static training opponent |
-| `--workers N` | Parallel episode collection (4 recommended for single run) |
-| `--benchmark NAME` | Fixed eval opponent e.g. `alphabeta_d4` |
-| `--load-weights PATH` | Seed agent weights from a specific file |
-| `--start-game N` | Override starting game counter |
-
----
-
-## Regenerate Figures
-
-```powershell
-python -c "
-from src.evaluation.plots import generate_all_plots, generate_benchmark_plot
-generate_all_plots('results/size_08/run_ftf_004/training_log.csv', 8, 'results/size_08/run_ftf_004/figures')
-generate_benchmark_plot('results/size_08/run_ftf_004/benchmark_log.csv', 8, 'results/size_08/run_ftf_004/figures')
-"
-```
-
----
-
-## Deliverables
-
-| Document | Location |
-|----------|----------|
-| Technical report | `docs/deliverables/technical_report.md` |
-| Slides outline | `docs/deliverables/slides_outline.md` |
-| run_ftf_004 analysis | `results/size_08/run_ftf_004/analysis_report.md` |
-
----
-
-## Licence
-
-MIT.
+Built by Colile Sibanda.

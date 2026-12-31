@@ -1,0 +1,50 @@
+// File: storage.js
+// Purpose: Remember results and choices in this browser. Nothing leaves the
+//          device. Every call survives storage being blocked or damaged.
+// Author: Colile
+
+const RECORD_KEY = "c-lines.record";
+const SETUP_KEY = "c-lines.setup";
+
+/** Read a stored object. Output: the object, or {} when absent or unreadable. */
+function read(store, key) {
+  try {
+    const value = JSON.parse(store.getItem(key));
+    return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Save an object. Output: false when the browser refuses. */
+function write(store, key, value) {
+  try {
+    store.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The browser's storage, or a stand-in when access is blocked. */
+export function openStore() {
+  try {
+    return window.localStorage;
+  } catch {
+    return { getItem: () => null, setItem: () => {} };
+  }
+}
+
+export const loadSetup = (store) => read(store, SETUP_KEY);
+export const saveSetup = (store, setup) => write(store, SETUP_KEY, setup);
+export const loadRecord = (store) => read(store, RECORD_KEY);
+
+/** Add one finished game. Input: result - "won", "lost" or "drew". Output: new record. */
+export function addResult(store, opponentId, result) {
+  const record = loadRecord(store);
+  const line = { won: 0, lost: 0, drew: 0, ...record[opponentId] };
+  line[result] += 1;
+  record[opponentId] = line;
+  write(store, RECORD_KEY, record);
+  return record;
+}

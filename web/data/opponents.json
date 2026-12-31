@@ -1,0 +1,184 @@
+{
+ "modes": {
+  "points_full": {
+   "label": "Points game",
+   "summary": "Take turns placing a piece on any empty cell. Lines of three or more score, longer lines score far more, and the higher total wins when the board is full.",
+   "analyst": "run_pts_002-gen_010",
+   "hint": {
+    "kind": "planner",
+    "search": {
+     "depth": 6,
+     "width": 6
+    }
+   },
+   "curve": "Both lines climb early, but do not take the second one at face value: in this mode the line builder used in training had a fault that made it easy to beat. Against a repaired version, the same network wins about a quarter of its games, as the table above shows."
+  },
+  "first_to_four": {
+   "label": "First to four",
+   "summary": "Take turns placing a piece on any empty cell. The first player to get four in a row, in any direction, wins at once.",
+   "analyst": "run_ftf_004-gen_013",
+   "hint": {
+    "kind": "search"
+   },
+   "curve": "The network learns to beat random play completely, then stalls against an opponent that blocks. More self-play did not help, which is why the harder opponents add rules or search."
+  }
+ },
+ "opponents": [
+  {
+   "id": "points-1",
+   "name": "Apprentice",
+   "label": "Level 1: Apprentice",
+   "mode": "points_full",
+   "note": "A neural network after 1,000 training games. Beats random play but misses most chances.",
+   "kind": "network",
+   "model": "run_pts_002-gen_001",
+   "games": 1000
+  },
+  {
+   "id": "points-2",
+   "name": "Strategist",
+   "label": "Level 2: Strategist",
+   "mode": "points_full",
+   "note": "The same kind of network after 10,000 training games. Plays on instinct, with no calculation.",
+   "kind": "network",
+   "model": "run_pts_002-gen_010",
+   "games": 10000
+  },
+  {
+   "id": "points-3",
+   "name": "Calculator",
+   "label": "Level 3: Calculator",
+   "mode": "points_full",
+   "note": "No neural network. Counts what each cell is worth to both sides and takes the richest one.",
+   "kind": "greedy"
+  },
+  {
+   "id": "points-4",
+   "name": "Partnership",
+   "label": "Level 4: Partnership",
+   "mode": "points_full",
+   "note": "The Calculator finds the richest cells and the neural network chooses between them.",
+   "kind": "network",
+   "model": "run_pts_002-gen_010",
+   "assist": "points",
+   "games": 10000
+  },
+  {
+   "id": "points-5",
+   "name": "Planner",
+   "label": "Level 5: Planner",
+   "mode": "points_full",
+   "note": "No neural network. Looks six moves ahead and prefers the centre. The hardest opponent in this mode.",
+   "kind": "planner",
+   "search": {
+    "depth": 6,
+    "width": 6
+   }
+  },
+  {
+   "id": "four-1",
+   "name": "Cadet",
+   "label": "Level 1: Cadet",
+   "mode": "first_to_four",
+   "note": "A neural network after 12,000 training games. Often fails to block.",
+   "kind": "network",
+   "model": "run_ftf_004-gen_013",
+   "games": 12000
+  },
+  {
+   "id": "four-2",
+   "name": "Tactician",
+   "label": "Level 2: Tactician",
+   "mode": "first_to_four",
+   "note": "The same network, but it always completes a four and always blocks yours.",
+   "kind": "network",
+   "model": "run_ftf_004-gen_013",
+   "assist": "four",
+   "games": 12000
+  },
+  {
+   "id": "four-3",
+   "name": "Searcher",
+   "label": "Level 3: Searcher",
+   "mode": "first_to_four",
+   "note": "No neural network. Looks up to eight moves ahead. Let it start and it is very hard to beat.",
+   "kind": "search",
+   "search": {
+    "depth": 8,
+    "nodes": 20000,
+    "width": 12
+   }
+  }
+ ],
+ "baselines": {
+  "points_full": [
+   {
+    "id": "random",
+    "kind": "random",
+    "label": "random moves",
+    "about": "picks any empty cell."
+   },
+   {
+    "id": "lines",
+    "kind": "lines",
+    "label": "line builder",
+    "about": "completes a four, else blocks one, else extends its longest line. It does not count points."
+   },
+   {
+    "id": "greedy",
+    "kind": "greedy",
+    "label": "score counter",
+    "about": "takes the cell worth most to either side at that moment. This is the same program as the Calculator."
+   }
+  ],
+  "first_to_four": [
+   {
+    "id": "random",
+    "kind": "random",
+    "label": "random moves",
+    "about": "picks any empty cell."
+   },
+   {
+    "id": "lines",
+    "kind": "lines",
+    "label": "line builder",
+    "about": "completes a four, else blocks one, else extends its longest line."
+   },
+   {
+    "id": "search",
+    "kind": "search",
+    "search": {
+     "depth": 3,
+     "nodes": 3000
+    },
+    "label": "shallow search",
+    "about": "looks three moves ahead. Two searching players split their games because whoever starts wins."
+   }
+  ]
+ },
+ "facts": [
+  {
+   "value": "10,000",
+   "label": "practice games behind the best points network"
+  },
+  {
+   "value": "60",
+   "label": "positions checked against the Python original on every change"
+  },
+  {
+   "value": "832 KB",
+   "label": "size of each network"
+  },
+  {
+   "value": "0",
+   "label": "servers"
+  }
+ ],
+ "verdict": "The networks learned real skill from nothing, but on their own they lose to simple calculation. The strongest opponents here calculate.",
+ "limits": [
+  "The networks alone are beatable. Someone who counts points carefully should beat levels 1 and 2.",
+  "The Partnership is much stronger than either half, but a one-line rule, prefer the centre, breaks ties about as well as the network does. The network rediscovered that idea; it did not go beyond it.",
+  "In first to four, whoever starts has a large advantage.",
+  "The network's opinion of a position is a learned guess, not a probability of winning."
+ ]
+}

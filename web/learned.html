@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How the C_lines AI learned</title>
+  <meta name="description" content="Training curves, measured strength and honest limits of the C_lines neural network.">
+  <meta property="og:title" content="How the C_lines AI learned">
+  <meta property="og:description" content="Training curves, measured strength and honest limits of the C_lines neural network.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://colile1.github.io/ITRI616_AI_Game_Project_C_Lines/learned.html">
+  <meta property="og:image" content="https://colile1.github.io/ITRI616_AI_Game_Project_C_Lines/images/preview.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Ccircle cx='10' cy='16' r='7' fill='%231a73e8'/%3E%3Ccircle cx='23' cy='16' r='5' fill='none' stroke='%23202124' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <header class="app-bar">
+    <a class="app-name" href="index.html">C_lines</a>
+    <span class="breadcrumb">How the AI learned</span>
+  </header>
+  <div class="shell">
+    <nav class="nav-rail" aria-label="Pages">
+      <ul>
+        <li><a href="index.html">Play</a></li>
+        <li><a href="learned.html" class="active" aria-current="page">How the AI learned</a></li>
+        <li><a href="rules.html">Rules</a></li>
+        <li><a href="https://github.com/Colile1/ITRI616_AI_Game_Project_C_Lines">Source code</a></li>
+      </ul>
+    </nav>
+    <main class="content">
+      <section class="card">
+        <h1 class="card-title">How the AI learned</h1>
+        <p class="prose">Nobody programmed a strategy. A neural network played thousands of games, mostly against copies of itself, and adjusted after each one so that moves that led to wins looked better next time. Several opponents on the Play page are those networks, frozen partway through training. The others follow fixed rules, so there is something to compare against.</p>
+        <div id="page-banner"></div>
+        <div class="stat-strip" id="stats"></div>
+      </section>
+      <section class="card">
+        <h2 class="card-title">How strong is each opponent?</h2>
+        <p class="card-body">Every opponent played the same rule-based programs. Half is an even match and higher is stronger.</p>
+        <p class="verdict" id="strength-verdict"></p>
+        <div class="table-scroll" id="strength"></div>
+        <details class="explainer"><summary>How this was measured</summary><div class="explainer-body" id="method"></div></details>
+      </section>
+      <section class="card">
+        <h2 class="card-title">Learning over time</h2>
+        <div id="charts"></div>
+      </section>
+      <section class="card">
+        <h2 class="card-title">What runs in your browser</h2>
+        <p class="prose">The board becomes ten 8 x 8 grids: your pieces, the other side's pieces, empty cells, lines of three, open fours, and cells that win or must be blocked. A small residual network turns those into one number per cell, and the AI plays the highest legal one.</p>
+        <details class="explainer"><summary>Technical detail</summary><div class="explainer-body">
+          <p>Double deep Q-learning with three-step returns, Huber loss, a target network, a pool of past selves as opponents, and eight-way symmetry augmentation. The network has a convolution stem, four residual blocks of 64 channels and two fully connected layers. It was trained in PyTorch on a laptop CPU.</p>
+          <p>For the browser, batch normalisation is folded into the convolutions and weights are stored as 8-bit integers with one scale per output channel. The forward pass is written in plain JavaScript with no machine learning library, and runs in a background thread. Automated tests check that the rules, the ten input grids and the network output match the Python project.</p>
+        </div></details>
+        <h3 class="card-title">Known limits</h3>
+        <ul class="plain-list" id="limits"></ul>
+      </section>
+      <footer class="site-footer">Built by Colile Sibanda. The AI runs on your device: no account, no tracking, nothing is uploaded.</footer>
+    </main>
+  </div>
+  <script src="js/common.js"></script>
+  <script src="js/charts.js"></script>
+  <script type="module" src="js/learned.js"></script>
+</body>
+</html>

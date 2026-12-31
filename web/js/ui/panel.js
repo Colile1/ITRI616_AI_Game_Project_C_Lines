@@ -1,0 +1,77 @@
+// File: panel.js
+// Purpose: The words and numbers beside the board.
+// Author: Colile
+
+import { PLAYER_1, PLAYER_2, cellName } from "../engine/board.js";
+
+const RESULT_WORDS = { won: "You won", lost: "You lost", drew: "It is a draw" };
+
+/** What to call each player. Output: array indexed by player number. */
+export function playerNames(game, opponent) {
+  if (game.opponentId === null) return ["", "Blue disc", "Black ring"];
+  const names = ["", "", ""];
+  names[game.human] = "You";
+  names[game.ai] = opponent.name;
+  return names;
+}
+
+/** One sentence saying what is happening. */
+export function statusText(game, names, thinking) {
+  const { over, winner, tieBreak } = game.result;
+  if (!over) {
+    if (thinking) return `${names[game.ai]} is thinking`;
+    return game.humanToMove && game.opponentId !== null ? "Your turn. Choose an empty cell." : `${names[game.position.toMove]} to move`;
+  }
+  const headline = RESULT_WORDS[game.humanResult] ?? (winner ? `${names[winner]} wins` : RESULT_WORDS.drew);
+  return `${headline}${tieBreak && winner ? " on the tie-break" : ""}.`;
+}
+
+/** Fill the two player tiles. Inputs: root; game; names; showScores. */
+export function drawPlayers(root, game, names, showScores) {
+  root.replaceChildren(...[PLAYER_1, PLAYER_2].map((player) => {
+    const tile = document.createElement("div");
+    tile.className = `player${!game.result.over && game.position.toMove === player ? " to-move" : ""}`;
+    const key = document.createElement("span");
+    key.className = `piece-key p${player}`;
+    const name = document.createElement("span");
+    name.textContent = names[player];
+    tile.append(key, name);
+    if (showScores) {
+      const points = document.createElement("span");
+      points.className = "player-score";
+      points.textContent = game.scores[player - 1];
+      tile.append(points);
+    }
+    return tile;
+  }));
+}
+
+/** The visitor's record against one opponent, as a sentence. */
+export function recordText(line, name) {
+  if (!line) return "";
+  return `Your record against ${name}: ${line.won} won, ${line.lost} lost, ${line.drew} drawn. Saved on this device only.`;
+}
+
+/** Numbered move list, two moves to a line. */
+export function moveListText(moves) {
+  const lines = [];
+  for (let n = 0; n < moves.length; n += 2) {
+    lines.push(`${n / 2 + 1}. ${moves.slice(n, n + 2).map(cellName).join("  ")}`);
+  }
+  return lines.join("\n") || "No moves yet";
+}
+
+/**
+ * The network's opinion of the position.
+ * Inputs: values - number per empty cell for the player to move; toMove; names.
+ * Output: {share, text}; share is player 1's part of the bar, 0 to 1.
+ */
+export function opinion(values, toMove, names) {
+  const best = Math.tanh(Math.max(...values.filter((v) => v !== null)));
+  const lead = toMove === PLAYER_1 ? best : -best;
+  const size = Math.abs(lead);
+  const ahead = names[lead > 0 ? PLAYER_1 : PLAYER_2];
+  const verb = ahead === "You" ? "are" : "is";
+  const degree = size < 0.1 ? null : size < 0.35 ? "slightly ahead" : size < 0.7 ? "ahead" : "far ahead";
+  return { share: (lead + 1) / 2, text: `The network's opinion: ${degree ? `${ahead} ${verb} ${degree}` : "about even"}.` };
+}

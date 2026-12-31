@@ -43,8 +43,6 @@ Thumbs.db
 
 
 # meta
-.sixth/
-.claude/
 .gitignore/
 gitignore
 
@@ -59,8 +57,39 @@ todo.md
 # results/figures/
 # results/logs/
 
+# Per-player app state (generated at runtime, machine-specific — not source)
+results/games/
+results/player_stats.json
+results/ui_settings.json
+
 # NumPy checkpoint files
 *.npz
+
+# Video recordings (too large for git - keep locally / share separately)
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.wmv
+*.webm
+*.m4v
+
+# Office documents (keep locally / share separately - not in git)
+*.ppt
+*.pptx
+*.pps
+*.ppsx
+*.pot
+*.potx
+*.doc
+*.docx
+*.dot
+*.dotx
+
+# Office lock / autosave temp files
+~$*
+*.tmp
+~WRL*.tmp
 
 # deliverables/
 # docs/

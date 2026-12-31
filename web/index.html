@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C_lines - play a neural network that taught itself</title>
+  <meta name="description" content="A line-building board game against a neural network that learned by playing itself. Runs entirely in your browser.">
+  <meta property="og:title" content="C_lines - play a neural network that taught itself">
+  <meta property="og:description" content="A line-building board game against a neural network that learned by playing itself. Runs entirely in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://colile1.github.io/ITRI616_AI_Game_Project_C_Lines/">
+  <meta property="og:image" content="https://colile1.github.io/ITRI616_AI_Game_Project_C_Lines/images/preview.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Ccircle cx='10' cy='16' r='7' fill='%231a73e8'/%3E%3Ccircle cx='23' cy='16' r='5' fill='none' stroke='%23202124' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <header class="app-bar">
+    <a class="app-name" href="index.html">C_lines</a>
+    <span class="breadcrumb">Play a neural network that taught itself</span>
+  </header>
+  <div class="shell">
+    <nav class="nav-rail" aria-label="Pages">
+      <ul>
+        <li><a href="index.html" class="active" aria-current="page">Play</a></li>
+        <li><a href="learned.html">How the AI learned</a></li>
+        <li><a href="rules.html">Rules</a></li>
+        <li><a href="https://github.com/Colile1/ITRI616_AI_Game_Project_C_Lines">Source code</a></li>
+      </ul>
+    </nav>
+    <main class="content">
+      <section class="card">
+        <div class="card-head">
+          <h1 class="card-title">Build the best lines on an 8 x 8 board</h1>
+          <a href="rules.html">Full rules</a>
+        </div>
+        <p class="card-body" id="mode-summary"></p>
+        <div id="page-banner"></div>
+        <noscript><div class="banner banner-error">This game needs JavaScript. Please turn it on and reload.</div></noscript>
+        <div class="play-layout">
+          <div id="board" class="board" role="grid" aria-label="Game board"></div>
+          <div class="play-side">
+            <p class="status-line" id="status" role="status" aria-live="polite">Loading the board</p>
+            <div class="players" id="players"></div>
+            <div class="button-row" id="replay-controls" hidden>
+              <button class="btn-secondary" type="button" id="step-first">First</button>
+              <button class="btn-secondary" type="button" id="step-back">Back</button>
+              <button class="btn-secondary" type="button" id="step-next">Next</button>
+              <button class="btn-secondary" type="button" id="step-last">Last</button>
+              <button class="btn-primary" type="button" id="play-from-here">Play from here</button>
+            </div>
+            <div class="button-row" id="game-controls">
+              <button class="btn-primary" type="button" id="new-game">New game</button>
+              <button class="btn-secondary" type="button" id="undo">Undo</button>
+              <button class="btn-secondary" type="button" id="hint">Hint</button>
+              <button class="btn-secondary" type="button" id="share">Copy game link</button>
+            </div>
+            <div class="setup shared-settings">
+              <div class="field-group"><label for="mode">Game</label><select id="mode"></select></div>
+              <div class="field-group"><label for="opponent">Opponent</label><select id="opponent"></select></div>
+              <div class="field-group"><label for="side">Who starts</label>
+                <select id="side"><option value="1">You start</option><option value="2">The AI starts</option></select></div>
+            </div>
+            <p class="hint" id="opponent-note"></p>
+            <div class="checkbox-group">
+              <label class="checkbox-item"><input type="checkbox" id="show-values"> Show what the network sees</label>
+              <label class="checkbox-item"><input type="checkbox" id="show-threats"> Show four-in-a-row threats</label>
+            </div>
+            <p class="hint" id="overlay-note" hidden></p>
+            <div id="meter-block" hidden>
+              <p class="hint" id="meter-text"></p>
+              <div class="meter" aria-hidden="true"><span id="meter-fill"></span></div>
+            </div>
+            <p class="hint" id="record"></p>
+            <details class="explainer"><summary>Moves so far</summary><p class="log-view move-list" id="move-list"></p></details>
+          </div>
+        </div>
+      </section>
+      <footer class="site-footer">Built by Colile Sibanda. The AI runs on your device: no account, no tracking, nothing is uploaded.</footer>
+    </main>
+  </div>
+  <script src="js/common.js"></script>
+  <script type="module" src="js/play.js"></script>
+</body>
+</html>
