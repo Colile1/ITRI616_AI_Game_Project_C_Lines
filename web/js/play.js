@@ -10,6 +10,7 @@ import { friendLink, sendLink, sendText, welcomeText } from "./ui/friend.js";
 import { FRIEND, Game } from "./ui/game.js";
 import { setUpInstall } from "./ui/install.js";
 import { drawPlayers, moveListText, opinion, playerNames, recordText, statusText } from "./ui/panel.js";
+import { drawReview } from "./ui/review-list.js";
 import { decodeGame, encodeGame } from "./ui/share.js";
 import { addResult, loadGame, loadRecord, loadSetup, openStore, saveGame, saveSetup } from "./ui/storage.js";
 
@@ -29,7 +30,8 @@ let turn = 0;          // raised on every change, so late AI answers are ignored
 let thinking = false;
 let overlayValues = null;
 let hintCell = null;
-let replay = null;     // {moves, step} while watching a shared game
+let hintNote = "";     // why that cell is marked, when a review marked it
+let replay = null;     // {moves, step} while stepping through a finished or shared game
 
 const opponentOf = (g) => config.opponents.find((o) => o.id === g.opponentId) ?? null;
 /** The network that explains a position: the opponent's own, or the mode's best. */
@@ -51,7 +53,7 @@ function draw() {
     marks: { last: game.moves.slice(-1), line: over ? game.winningLine : [], hint: hintCell === null ? [] : [hintCell], ...urgent },
   });
   byId("status").textContent = replay
-    ? `Shared game, move ${replay.step} of ${replay.moves.length}. ${over ? statusText(game, names, false) : ""}`
+    ? `Move ${replay.step} of ${replay.moves.length}. ${hintCell !== null ? hintNote : ""}${over ? statusText(game, names, false) : ""}`
     : hintCell !== null ? `Try ${cellName(hintCell)}.` : statusText(game, names, thinking);
   drawPlayers(byId("players"), game, names, game.mode === MODE_POINTS);
   byId("move-list").textContent = moveListText(game.moves);
@@ -59,11 +61,13 @@ function draw() {
   byId("hint").disabled = over || !game.humanToMove || thinking || game.isFriend;
   byId("share").disabled = game.moves.length === 0;
   byId("share").hidden = game.isFriend;
+  byId("review-game").hidden = !game.humanResult;
   byId("show-values").disabled = game.isFriend; // help from the AI would not be fair on a friend
   byId("friend-block").hidden = !game.isFriend || game.humanToMove;
   byId("friend-text").textContent = sendText(game);
   byId("game-controls").hidden = replay !== null;
   byId("replay-controls").hidden = replay === null;
+  byId("play-from-here").hidden = game.isFriend; // a friend's game cannot fork
   byId("record").textContent = recordText(loadRecord(store)[game.opponentId], names[game.ai]);
   drawOverlayNotes(names, over);
 }
@@ -131,8 +135,42 @@ function makeMove(cell) {
   advance();
 }
 
+/** Close the review when the visitor moves on to another game. */
+function closeReview() {
+  byId("review").hidden = true;
+  clearChildren(byId("review"));
+}
+
+/** Ask for the costliest moves of the game that just ended, and list them. */
+async function showReview() {
+  const finished = game;
+  const button = byId("review-game");
+  button.disabled = true;
+  try {
+    const findings = await ask("review", { moves: finished.moves, mode: finished.mode, human: finished.human });
+    if (game !== finished) return;
+    drawReview(byId("review"), findings, finished.humanResult === "won", (finding) => openFinding(finished, finding));
+    byId("review").hidden = false;
+  } catch (err) {
+    fail(err);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+/** Show the position before a costly move, with the better move marked. */
+function openFinding({ mode, opponentId, human, moves }, { index, played, better }) {
+  replay = { mode, opponentId, human, moves };
+  showReplay(index);
+  hintCell = better;
+  hintNote = `You played ${cellName(played)}. ${cellName(better)} is marked.${opponentId === FRIEND ? "" : " Play from here to try it."}`;
+  draw();
+  byId("board").scrollIntoView({ block: "nearest" });
+}
+
 function startGame() {
   clearChildren(byId("page-banner"));
+  closeReview();
   replay = null;
   if (window.location.hash) window.history.replaceState(null, "", window.location.pathname);
   const opponentId = byId("opponent").value;
@@ -234,6 +272,7 @@ function openSharedGame() {
     showBanner(byId("page-banner"), "This game link is incomplete or damaged, so a new game was started instead.");
     return false;
   }
+  closeReview();
   const details = adopt(shared);
   if (shared.opponentId === FRIEND) {
     // A reload must bring back the saved game, not this older position.
@@ -258,14 +297,18 @@ function bindControls() {
   byId("hint").addEventListener("click", showHint);
   byId("share").addEventListener("click", copyLink);
   byId("send").addEventListener("click", sendToFriend);
+  byId("review-game").addEventListener("click", showReview);
   byId("show-threats").addEventListener("change", draw);
   byId("show-values").addEventListener("change", () => { draw(); refreshValues().then(draw).catch(fail); });
   byId("step-first").addEventListener("click", () => showReplay(0));
   byId("step-back").addEventListener("click", () => showReplay(replay.step - 1));
   byId("step-next").addEventListener("click", () => showReplay(replay.step + 1));
   byId("step-last").addEventListener("click", () => showReplay(replay.moves.length));
+  byId("replay-new").addEventListener("click", startGame);
   byId("play-from-here").addEventListener("click", () => {
     replay = null;
+    closeReview();
+    game.recorded = true; // a second try from a known position is practice, not a result
     window.history.replaceState(null, "", window.location.pathname);
     advance();
   });

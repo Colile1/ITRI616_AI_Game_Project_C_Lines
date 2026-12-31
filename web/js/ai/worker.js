@@ -6,6 +6,7 @@
 import { fromMoves } from "../engine/board.js";
 import { chooseMove, moveValues } from "./opponents.js";
 import { parseModel } from "./network.js";
+import { reviewGame } from "./review.js";
 
 const models = new Map();
 
@@ -29,6 +30,9 @@ function loadModel(modelId) {
 const tasks = {
   async move({ moves, opponent }) {
     return chooseMove(fromMoves(moves), opponent, await loadModel(opponent.model));
+  },
+  async review({ moves, mode, human }) {
+    return reviewGame(moves, mode, human);
   },
   async values({ moves, model }) {
     return moveValues(fromMoves(moves), await loadModel(model));

@@ -16,9 +16,9 @@ const SHELL = [
   "js/common.js", "js/charts.js", "js/play.js", "js/learned.js", "js/rules-page.js",
   "js/engine/board.js", "js/engine/lines.js", "js/engine/rules.js",
   "js/ai/encoding.js", "js/ai/greedy.js", "js/ai/network.js", "js/ai/opponents.js",
-  "js/ai/planner.js", "js/ai/search.js", "js/ai/worker.js",
+  "js/ai/planner.js", "js/ai/review.js", "js/ai/search.js", "js/ai/solver.js", "js/ai/worker.js",
   "js/ui/ai-client.js", "js/ui/board-view.js", "js/ui/friend.js", "js/ui/game.js", "js/ui/install.js",
-  "js/ui/line-chart.js", "js/ui/panel.js", "js/ui/share.js", "js/ui/storage.js",
+  "js/ui/line-chart.js", "js/ui/panel.js", "js/ui/review-list.js", "js/ui/share.js", "js/ui/storage.js",
 ];
 
 const isNetworkFile = (url) => new URL(url).pathname.endsWith(".bin");
