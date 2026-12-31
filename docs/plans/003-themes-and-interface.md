@@ -45,8 +45,8 @@ In three releases. Each one goes live when its checks pass.
 | Step | What | Why it is worth doing | Finished when | Status |
 |---|---|---|---|---|
 | | **Release A: ready for themes** | | | |
-| 1 | Give every colour a name in one place | A theme can then change all of them. Some are now fixed inside the code | A test finds no fixed colour outside the theme files | To do |
-| 2 | Stop relying on colour | "Blue disc" and "green outline" are wrong as soon as the colours change | Pieces are named by shape, and the win, block and hint marks differ by line style as well as colour | To do |
+| 1 | Give every colour a name in one place | A theme can then change all of them. Some are now fixed inside the code | A test finds no fixed colour outside the theme files | Done |
+| 2 | Stop relying on colour | "Blue disc" and "green outline" are wrong as soon as the colours change | Pieces are named by shape, and the win, block and hint marks differ by line style as well as colour | Done |
 | | **Release B: the themes** | | | |
 | 3 | The Look panel and all eight themes | The choice Colile asked for | A choice applies at once, is kept after a reload, works on every page and offline, and the old look never flashes first | To do |
 | 4 | Dark and warm pages | Comfortable in the evening | Every page is readable on each, including the charts, menus and messages | To do |

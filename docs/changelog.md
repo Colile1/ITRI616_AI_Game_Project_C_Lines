@@ -2,6 +2,14 @@
 
 What changed, why, how and how it was checked. Newest first. Entries are added and not rewritten. Plans are in [plans](plans/README.md).
 
+## 1 January 2027: ready for themes
+
+- **Why:** players will be able to choose how their board looks. Colours were spread over seven files, and the pieces were called "blue disc" and "black ring", which is wrong in any other theme. Plan 003, steps 1 and 2.
+- **What:** every colour has a name in one file, `web/css/looks.css`, which already holds eight boards, eight sets of pieces and three page colours. Nobody can choose them yet. Pieces are called "disc" and "ring". The winning cell has a solid outline, the cell to block a dashed one and a hint a dotted one.
+- **Also fixed:** a cell that both wins and blocks was marked as a block. It now shows the win.
+- **How:** each piece and mark has a thin rim in the opposite shade, so it can be seen on any cell.
+- **Checked:** `tests/web/looks.test.mjs` tries every set of pieces and every mark on every board, and all text on every page colour. It also fails if a fixed colour returns to the code. Old and new pages were compared in screenshots: only the names, the marks and the shade of some links changed.
+
 ## 1 January 2027: the full training run moves to GitHub
 
 - **Why:** the pilot showed that GitHub's free machines are fast enough: about 3,300 games an hour, so 10,000 games should take about 3 hours. No browser tab has to stay open, as it would in Colab. Plan 002, step 7.
