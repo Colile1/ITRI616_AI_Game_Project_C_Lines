@@ -10,6 +10,7 @@ import { outcome } from "../../web/js/engine/rules.js";
 import { greedyPoints, urgentCell } from "../../web/js/ai/greedy.js";
 import { parseModel } from "../../web/js/ai/network.js";
 import { chooseMove } from "../../web/js/ai/opponents.js";
+import { planPoints } from "../../web/js/ai/planner.js";
 import { searchMove } from "../../web/js/ai/search.js";
 import { play } from "../../web/js/engine/board.js";
 
@@ -63,4 +64,10 @@ test("every opponent on the site plays a legal move", () => {
 
 test("every mode's analyst network is published", () => {
   for (const { analyst } of Object.values(config.modes)) assert.ok(existsSync(at(`models/${analyst}.bin`)), analyst);
+});
+
+test("the planner takes a five over a four", () => {
+  // Player 1 holds A1-B1-D1-E1 (C1 makes five) and A3-B3-C3 (D3 makes four).
+  const position = fromMoves([0, 63, 1, 45, 3, 56, 4, 42, 16, 37, 17, 60, 18, 47]);
+  assert.equal(planPoints(position, { depth: 4, width: 8 }, () => 0), 2);
 });

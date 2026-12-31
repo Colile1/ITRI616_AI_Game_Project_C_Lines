@@ -8,6 +8,7 @@
 .app-bar .app-name { color: inherit; text-decoration: none; }
 
 .play-layout {
+  margin-top: 16px;
   display: grid;
   grid-template-columns: minmax(0, 620px) minmax(280px, 1fr);
   gap: 24px;

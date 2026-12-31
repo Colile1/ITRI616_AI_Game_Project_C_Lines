@@ -14,8 +14,10 @@ function loadModel(modelId) {
   if (!modelId) return Promise.resolve(null);
   if (!models.has(modelId)) {
     const url = new URL(`../../models/${modelId}.bin`, import.meta.url);
-    const loading = fetch(url).then((response) => {
-      if (!response.ok) throw new Error(`Could not download the AI opponent (HTTP ${response.status})`);
+    const loading = fetch(url).catch(() => {
+      throw new Error("The AI opponent did not download");
+    }).then((response) => {
+      if (!response.ok) throw new Error(`The AI opponent did not download (HTTP ${response.status})`);
       return response.arrayBuffer();
     }).then(parseModel);
     loading.catch(() => models.delete(modelId)); // allow a retry after a network drop

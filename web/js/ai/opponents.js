@@ -4,8 +4,9 @@
 
 import { CELLS, EMPTY, emptyCells } from "../engine/board.js";
 import { encode } from "./encoding.js";
-import { greedyPoints, lineBuilder, pickOne, urgentCell } from "./greedy.js";
+import { greedyPoints, lineBuilder, pickOne, richestCells, urgentCell } from "./greedy.js";
 import { forward } from "./network.js";
+import { planPoints } from "./planner.js";
 import { searchMove } from "./search.js";
 
 const OPENING_PLIES = 4;   // the AI varies its moves this early on
@@ -20,13 +21,23 @@ export function rankMoves(position, model) {
 }
 
 /**
+ * Cells a rule allows the network to choose from, or null for all of them.
+ * "four": win now, else block now. "points": only the cells worth most right now.
+ */
+function assistedCells(position, assist) {
+  if (assist === "points") return richestCells(position);
+  const urgent = assist === "four" ? urgentCell(position) : null;
+  return urgent === null ? null : [urgent];
+}
+
+/**
  * Network move. Early moves vary, so a player cannot win twice by memory; an
  * opponent marked sure (used for hints) always plays its favourite.
  */
-function networkMove(position, model, { guard, sure }, random) {
-  const urgent = guard ? urgentCell(position) : null;
-  if (urgent !== null) return urgent;
-  const ranked = rankMoves(position, model);
+function networkMove(position, model, { assist, sure }, random) {
+  const allowed = assistedCells(position, assist);
+  if (allowed?.length === 1) return allowed[0];
+  const ranked = rankMoves(position, model).filter(({ cell }) => !allowed || allowed.includes(cell));
   const choices = !sure && position.moves.length < OPENING_PLIES ? OPENING_CHOICES : 1;
   return pickOne(ranked.slice(0, choices), random).cell;
 }
@@ -43,6 +54,7 @@ export function chooseMove(position, opponent, model, random = Math.random) {
     case "network": return networkMove(position, model, opponent, random);
     case "greedy": return greedyPoints(position, random);
     case "lines": return lineBuilder(position, random);
+    case "planner": return planPoints(position, opponent.search, random);
     case "search": return searchMove(position, opponent.search);
     case "random": return pickOne(emptyCells(position.grid), random);
     default: throw new Error(`Unknown opponent kind: ${opponent.kind}`);

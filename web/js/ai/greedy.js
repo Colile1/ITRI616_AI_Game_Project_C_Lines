@@ -16,12 +16,14 @@ export function allBest(items, valueOf) {
   return items.filter((_, n) => values[n] >= best - 1e-9);
 }
 
-/** Points mode: take the cell worth most to either side, looking one move ahead. */
-export function greedyPoints({ grid, toMove }, random) {
+/** Points mode: every cell tied for worth most to either side right now. */
+export function richestCells({ grid, toMove }) {
   const foe = otherPlayer(toMove);
-  return pickOne(allBest(emptyCells(grid), (cell) =>
-    pointsGained(grid, cell, toMove) + pointsGained(grid, cell, foe)), random);
+  return allBest(emptyCells(grid), (cell) => pointsGained(grid, cell, toMove) + pointsGained(grid, cell, foe));
 }
+
+/** Points mode: take one of the richest cells. */
+export const greedyPoints = (position, random) => pickOne(richestCells(position), random);
 
 /** Four-in-a-row habits: win, else block, else extend the longest line. */
 export function lineBuilder(position, random) {
