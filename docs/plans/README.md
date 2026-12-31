@@ -9,4 +9,5 @@ Each plan is a separate file and is kept after it is finished, so the thinking b
 | [001: A game people come back to](001-useful-to-players.md) | From demo to something useful | December 2026 | Built. Next: watch five people use it |
 | [002: Retrain the points network fairly](002-retrain-points.md) | From a network trained with faults to an honest second try | December 2026 | In progress |
 
+| [003: A board you want to look at](003-themes-and-interface.md) | Themes to choose from, and a calmer play screen | December 2026 | Planned |
 What was actually changed, when and why is in the [change log](../changelog.md).
