@@ -335,7 +335,7 @@ def _opponent_label(opponent, is_human_mode: bool) -> str:
 # Benchmark agent factory
 # ---------------------------------------------------------------------------
 
-def _make_benchmark_agent(benchmark_name: str, board_size: int):
+def _make_benchmark_agent(benchmark_name: str, board_size: int, mode: str):
     if benchmark_name.startswith("alphabeta"):
         depth = None
         if "_d" in benchmark_name:
@@ -344,7 +344,7 @@ def _make_benchmark_agent(benchmark_name: str, board_size: int):
             except ValueError:
                 pass
         from src.agents.alphabeta_agent import AlphaBetaAgent
-        return AlphaBetaAgent(board_size=board_size, depth=depth)
+        return AlphaBetaAgent(board_size=board_size, depth=depth, mode=mode)
     if benchmark_name == "heuristic":
         return HeuristicAgent()
     if benchmark_name in ("points_heuristic", "pheuristic"):
@@ -370,6 +370,7 @@ def _make_opponent_from_signal(
     snapshot_pool: list,
     board_size: int,
     run_dir: Path,
+    mode: str,
 ) -> tuple:
     """Return (opponent_callable, source_weight, is_human) for a signal string."""
     from src.agents.terminal_human_agent import TerminalHumanAgent
@@ -390,7 +391,7 @@ def _make_opponent_from_signal(
             except ValueError:
                 pass
         from src.agents.alphabeta_agent import AlphaBetaAgent
-        return lambda: AlphaBetaAgent(board_size=board_size, depth=depth), _cfg.DEFAULT_SOURCE_WEIGHTS.get("alphabeta", 2.0), False
+        return lambda: AlphaBetaAgent(board_size=board_size, depth=depth, mode=mode), _cfg.DEFAULT_SOURCE_WEIGHTS.get("alphabeta", 2.0), False
     if sig == "human":
         human = TerminalHumanAgent(board_size, switch_signal_path=run_dir / "mode.txt")
         return lambda: human, _cfg.DEFAULT_SOURCE_WEIGHTS.get("human", 5.0), True
@@ -556,7 +557,7 @@ def train(
     # Benchmark
     bm_logger: BenchmarkLogger | None = None
     if benchmark_name:
-        bm_agent = _make_benchmark_agent(benchmark_name, board_size)
+        bm_agent = _make_benchmark_agent(benchmark_name, board_size, mode)
         bm_env   = GameEnv(board_size=board_size, mode=mode)
         bm_every = benchmark_every or (BENCHMARK_EVERY_N_GAMES_SMALL if board_size <= 10
                                        else BENCHMARK_EVERY_N_GAMES_LARGE)
@@ -1119,7 +1120,7 @@ def train_schedule(
     buffer = ReplayBuffer(REPLAY_CAPACITY, use_augmentation=use_augmentation)
     env    = GameEnv(board_size=board_size, mode=mode)
 
-    bm_agent  = _make_benchmark_agent(schedule.benchmark_name, board_size)
+    bm_agent  = _make_benchmark_agent(schedule.benchmark_name, board_size, mode)
     bm_env    = GameEnv(board_size=board_size, mode=mode)
     bm_every  = schedule.benchmark_every_n_games
     bm_logger = BenchmarkLogger(
@@ -1152,7 +1153,7 @@ def train_schedule(
     ])
 
     for phase in schedule.phases:
-        src = make_source(phase.opponent_name, pool=snapshot_pool, agent_factory=lambda: agent)
+        src = make_source(phase.opponent_name, pool=snapshot_pool, agent_factory=lambda: agent, mode=mode)
         print(f"\n[phase] {phase.name}  opponent={phase.opponent_name}  games={phase.n_games}")
 
         for phase_game in range(phase.n_games):

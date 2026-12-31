@@ -87,6 +87,25 @@ def _has_run_of_length(grid, player: int, n: int, length: int) -> bool:
     return False
 
 
+def makes_run_of_length(grid, row: int, col: int, player: int, n: int, length: int) -> bool:
+    """True iff *player* placing at (row, col) forms a run >= *length* through that cell.
+
+    Only lines through the new piece count, so runs already on the board do not
+    make every other move look like a completion. The grid is not modified.
+    """
+    for dr, dc in [(0, 1), (1, 0), (1, 1), (1, -1)]:
+        count = 1
+        for sign in (1, -1):
+            r, c = row + sign * dr, col + sign * dc
+            while 0 <= r < n and 0 <= c < n and grid[r, c] == player:
+                count += 1
+                r += sign * dr
+                c += sign * dc
+        if count >= length:
+            return True
+    return False
+
+
 def check_terminal_mode1(board: Board) -> tuple[bool, Optional[int]]:
     """Mode 1 terminal check.
 

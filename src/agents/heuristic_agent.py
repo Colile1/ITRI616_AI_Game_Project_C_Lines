@@ -5,7 +5,7 @@ import numpy as np
 
 from src.agents.base_agent import BaseAgent
 from src.engine.board import Board
-from src.engine.rules import apply_placement, check_terminal_mode1
+from src.engine.rules import apply_placement, makes_run_of_length
 from src.game.encoding import index_to_action, action_to_index
 from src.config import PLAYER_1, PLAYER_2
 
@@ -49,18 +49,15 @@ class HeuristicAgent(BaseAgent):
     def _find_winning_move(
         self, board: Board, player: int, legal_indices: list[int]
     ) -> int | None:
-        """Return an index that gives *player* a 4-in-a-row, or None."""
-        n = board.size
-        # Temporarily act as if *player* is to move
-        from src.engine.board import clone_board
-        fake_board = clone_board(board)
-        fake_board.current_player = player
+        """Return an index where *player* completes a run of 4 or more, or None.
 
+        Only runs through the new piece count: in points mode play goes on after
+        the first four, and a whole-board check would then accept any cell.
+        """
+        n = board.size
         for idx in legal_indices:
             r, c = index_to_action(idx, n)
-            candidate = apply_placement(fake_board, r, c)
-            done, winner = check_terminal_mode1(candidate)
-            if done and winner == player:
+            if makes_run_of_length(board.grid, r, c, player, n, 4):
                 return idx
         return None
 

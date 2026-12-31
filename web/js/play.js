@@ -7,6 +7,7 @@ import { threats } from "./engine/lines.js";
 import { startAi } from "./ui/ai-client.js";
 import { BoardView } from "./ui/board-view.js";
 import { Game } from "./ui/game.js";
+import { setUpInstall } from "./ui/install.js";
 import { drawPlayers, moveListText, opinion, playerNames, recordText, statusText } from "./ui/panel.js";
 import { decodeGame, encodeGame } from "./ui/share.js";
 import { addResult, loadRecord, loadSetup, openStore, saveSetup } from "./ui/storage.js";
@@ -210,6 +211,7 @@ function bindControls() {
 }
 
 async function main() {
+  setUpInstall(byId("install"));
   try {
     config = await apiCall("data/opponents.json");
   } catch (err) {

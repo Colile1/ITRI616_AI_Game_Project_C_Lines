@@ -70,14 +70,14 @@ Key flags:
 python -m scripts.demo_eval --gen 10 --games 50
 ```
 
-Points-mode results against the heuristic and alpha-beta players are inflated. Read [benchmark-finding.md](benchmark-finding.md) before quoting them.
+Points-mode results logged before 31 December 2026 are inflated by a fault in the practice opponents that has since been fixed. Read [benchmark-finding.md](benchmark-finding.md) before quoting them.
 
-## Reproduce the coursework
+## Repeat the published runs
 
 | Goal | Command |
 |---|---|
 | Redraw the figures from saved logs | `python scripts/make_report_figures.py` |
-| Repeat the reported run (hours) | `python -m src.training.train --games 10000 --size 8 --benchmark alphabeta_d4 --run-id reproduce_pts` |
+| Train points mode again (hours; numbers will differ, because the opponents were repaired) | `python -m src.training.train --games 10000 --size 8 --benchmark alphabeta_d4 --run-id reproduce_pts` |
 | Train on Google Colab | [Colab guide](../collab_in_traning_guide.md) |
 
 ## What a run writes

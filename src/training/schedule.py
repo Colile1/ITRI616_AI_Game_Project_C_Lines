@@ -19,7 +19,7 @@ from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from typing import Optional
 
-from src.config import DEFAULT_SOURCE_WEIGHTS, BENCHMARK_DEPTH_BY_SIZE
+from src.config import DEFAULT_SOURCE_WEIGHTS, BENCHMARK_DEPTH_BY_SIZE, MODE_FIRST_TO_FOUR
 
 
 # ---------------------------------------------------------------------------
@@ -60,13 +60,14 @@ class HeuristicSource(OpponentSource):
 
 
 class AlphaBetaSource(OpponentSource):
-    def __init__(self, depth: Optional[int] = None):
+    def __init__(self, depth: Optional[int] = None, mode: str = MODE_FIRST_TO_FOUR):
         self._depth = depth
+        self._mode = mode
         self.name = f"alphabeta" if depth is None else f"alphabeta_d{depth}"
 
     def next_agent(self):
         from src.agents.alphabeta_agent import AlphaBetaAgent
-        return AlphaBetaAgent(depth=self._depth)
+        return AlphaBetaAgent(depth=self._depth, mode=self._mode)
 
 
 class SelfSource(OpponentSource):
@@ -199,7 +200,8 @@ class TrainingSchedule:
 # Factory: build an OpponentSource from a name string
 # ---------------------------------------------------------------------------
 
-def make_source(name: str, pool: Optional[list] = None, agent_factory=None) -> OpponentSource:
+def make_source(name: str, pool: Optional[list] = None, agent_factory=None,
+                mode: str = MODE_FIRST_TO_FOUR) -> OpponentSource:
     """Return the right OpponentSource for the given name."""
     if name == "random":
         return RandomSource()
@@ -213,7 +215,7 @@ def make_source(name: str, pool: Optional[list] = None, agent_factory=None) -> O
                 depth = int(name.split("_d")[1])
             except ValueError:
                 pass
-        return AlphaBetaSource(depth=depth)
+        return AlphaBetaSource(depth=depth, mode=mode)
     if name == "self":
         if agent_factory is None:
             raise ValueError("SelfSource requires agent_factory")

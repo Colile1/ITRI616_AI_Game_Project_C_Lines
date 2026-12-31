@@ -52,7 +52,7 @@ def main() -> None:
 
     if args.alphabeta:
         from src.agents.alphabeta_agent import AlphaBetaAgent
-        ab = AlphaBetaAgent(board_size=args.size, depth=4)
+        ab = AlphaBetaAgent(board_size=args.size, depth=4, mode=MODE_POINTS_FULL)
         n = min(args.games, 16)  # alpha-beta is slow; keep the live demo snappy
         a = evaluate(agent, ab, env, n)
         print(f"Win rate vs AlphaBeta d4: {a['win_rate']:.0%}   ({n} games)")

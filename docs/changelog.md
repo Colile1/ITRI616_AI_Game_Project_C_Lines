@@ -1,0 +1,35 @@
+# Change log
+
+What changed, why, how and how it was checked. Newest first. Entries are added and not rewritten. Plans are in [plans](plans/README.md).
+
+## 31 December 2026: the short name, c-lines
+
+- **Why:** the project is a product now, and its link is meant to be shared. The old name was a course code.
+- **What:** the repository is `c-lines` and the game is at https://colile1.github.io/c-lines/. The assignment brief and the presentation script were taken out of the repository.
+- **How:** renamed on GitHub, then every link on the site and in the documents was updated.
+- **Cost:** the old game link stopped working. It was a few hours old and had not been shared.
+
+## 31 December 2026: licence
+
+- **Why:** the code is public so that it can be read and judged, but Colile keeps ownership.
+- **What:** an "all rights reserved" notice in `LICENSE`, the README and the footer of every page.
+- **Rejected:** MIT and similar licences, because they let anyone reuse the work. A private repository, because it would hide the code and the history from employers.
+
+## 31 December 2026: install and play offline
+
+- **Why:** a game people keep has to open on a train or with no data left.
+- **What:** the site can be installed on a phone or computer, and works without a connection.
+- **How:** `web/sw.js` saves the pages on the first visit. Each network is saved when it is first used, or all of them when the game is installed, so a casual visitor does not pay for a 2.5 MB download.
+- **Checked:** full games against Planner and Tactician in a browser with the server switched off. A test fails if a new file is not saved for offline use.
+
+## 31 December 2026: practice opponents repaired
+
+- **Why:** in the points game the two Python opponents stopped playing properly after the first four in a row, which made the networks look unbeatable. The whole story is in [the benchmark finding](benchmark-finding.md).
+- **What:** they look only at lines through the piece just placed, and the search player is told which game it is playing.
+- **Checked:** new tests fail on the old code and pass on the new.
+- **Not done:** the networks still learned from the old opponents. Retraining takes days of computing.
+
+## 31 December 2026: first public website
+
+- **Why:** the desktop app needed Python and a very large download, so nobody could try it.
+- **What:** the game, eight opponents and the trained networks running in the browser. See the [implementation plan](implementation-plan.md).

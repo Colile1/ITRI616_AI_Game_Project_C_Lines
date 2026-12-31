@@ -20,9 +20,9 @@ The port was ruled out first: the rules, network inputs and network outputs matc
 
 ## The cause
 
-`HeuristicAgent` looks for a winning move by placing a piece and asking "is there a four in a row anywhere on the board?" That is correct in first-to-four, where the game ends at the first four. In points mode play continues, so after the first four the answer is always yes. Every move looks like a win, and the player takes the first empty cell for the rest of the game.
+`HeuristicAgent` looked for a winning move by placing a piece and asking "is there a four in a row anywhere on the board?" That is correct in first-to-four, where the game ends at the first four. In points mode play continues, so after the first four the answer was always yes. Every move looked like a win, and the player took the first empty cell for the rest of the game.
 
-`AlphaBetaAgent` asks the same whole-board question, so it has the same fault in points mode.
+`AlphaBetaAgent` asked the same whole-board question, so it had the same fault in points mode.
 
 ## What this changes
 
@@ -47,13 +47,13 @@ The network did learn something real: central cells keep more lines open. A one-
 ## What was done
 
 - The website uses new strength figures from `scripts/ladder.mjs`, against rivals without the fault.
-- The Python players were left as they were, so the submitted coursework results can still be reproduced.
+- Both Python players are repaired. They now check only the lines through the newly placed piece, and the alpha-beta player is told which game it is playing.
+- `tests/test_practice_opponents.py` plays each of them through a points game and fails if it mostly fills the first empty cell. It fails on the old code.
+- Results logged before 31 December 2026 used the old players and must not be compared with later ones.
 
 ## What to do next
 
-1. In both players, check only the lines through the newly placed piece.
-2. Retrain points mode against `PointsHeuristicAgent`, which already exists and plays for points.
-3. Add a test that no benchmark player takes the first empty cell for most of a game.
+Retrain points mode against `PointsHeuristicAgent`, which already exists and plays for points. The published networks still learned from the faulty player.
 
 ## The lesson
 
