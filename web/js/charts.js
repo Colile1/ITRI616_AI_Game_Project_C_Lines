@@ -179,10 +179,8 @@ function svgEl(name, attrs = {}) {
 
 // A colour-blind-safe sequence. Colour is never the only channel: every
 // series is also named in the key and labelled on hover.
-const SERIES_COLOURS = [
-  "#1a73e8", "#d93025", "#188038", "#b06000",
-  "#8430ce", "#007b83", "#5f6368", "#c5221f",
-];
+// The values are in looks.css, so charts follow the page colours.
+const SERIES_COLOURS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `var(--series-${n})`);
 
 /**
  * Grouped bar chart with axes, gridlines, a key and value labels.
@@ -231,7 +229,7 @@ function barChart(series, options = {}) {
     const y = yOf(value);
     svg.appendChild(svgEl("line", {
       x1: pad.left, y1: y, x2: pad.left + plotW, y2: y,
-      stroke: "#e8eaed", "stroke-width": 1,
+      stroke: "var(--border-light)", "stroke-width": 1,
     }));
     const label = svgEl("text", {
       x: pad.left - 8, y: y + 4, "text-anchor": "end", class: "tick",
@@ -243,11 +241,11 @@ function barChart(series, options = {}) {
   // Axis lines.
   svg.appendChild(svgEl("line", {
     x1: pad.left, y1: pad.top, x2: pad.left, y2: pad.top + plotH,
-    stroke: "#5f6368", "stroke-width": 1,
+    stroke: "var(--axis)", "stroke-width": 1,
   }));
   svg.appendChild(svgEl("line", {
     x1: pad.left, y1: pad.top + plotH, x2: pad.left + plotW, y2: pad.top + plotH,
-    stroke: "#5f6368", "stroke-width": 1,
+    stroke: "var(--axis)", "stroke-width": 1,
   }));
 
   const slot = plotW / categories.length;
@@ -336,9 +334,9 @@ function winLossBar(improved, worsened, tied, noun = "cases") {
   const bar = document.createElement("div");
   bar.className = "winloss-bar";
   [
-    ["better", improved, "#188038"],
-    ["tied", tied, "#9aa0a6"],
-    ["worse", worsened, "#d93025"],
+    ["better", improved, "var(--success)"],
+    ["tied", tied, "var(--neutral)"],
+    ["worse", worsened, "var(--failed)"],
   ].forEach(([label, count, colour]) => {
     if (!count) return;
     const segment = document.createElement("span");

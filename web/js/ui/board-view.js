@@ -64,6 +64,10 @@ export class BoardView {
     button.type = "button";
     button.setAttribute("role", "gridcell");
     button.tabIndex = cell === 0 ? 0 : -1;
+    const row = Math.floor(cell / SIZE), col = cell % SIZE;
+    button.dataset.shade = (row + col) % 2 ? "b" : "a";
+    button.style.setProperty("--row", row);
+    button.style.setProperty("--col", col);
     button.addEventListener("click", () => {
       if (button.getAttribute("aria-disabled") !== "true") onChoose(cell);
     });
@@ -92,12 +96,12 @@ export class BoardView {
       const owner = grid[cell];
       const active = MARKS.filter((mark) => marks[mark]?.includes(cell));
       const isNew = owner !== EMPTY && this.shown[cell] === EMPTY && marks.last?.includes(cell);
-      button.className = ["cell", ...active, isNew ? "dropped" : ""].filter(Boolean).join(" ");
       button.dataset.owner = owner;
       button.setAttribute("aria-disabled", String(!playable || owner !== EMPTY));
       const rating = ratings?.[cell] ?? null;
+      button.className = ["cell", ...active, isNew ? "dropped" : "", rating === null ? "" : "rated"].filter(Boolean).join(" ");
       button.textContent = rating ?? "";
-      button.style.backgroundColor = rating === null ? "" : `rgba(26, 115, 232, ${(0.45 * (rating / 100) ** 3).toFixed(2)})`;
+      button.style.setProperty("--rating", ((rating ?? 0) / 100) ** 3); // cubed, so only good moves stand out
       button.setAttribute("aria-label", this.describe(cell, owner, active, rating, names));
     });
     this.shown = grid.slice();

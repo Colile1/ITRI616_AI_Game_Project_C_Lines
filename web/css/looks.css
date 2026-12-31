@@ -1,0 +1,361 @@
+/* looks.css - every colour on the site. A look is three names on an element:
+   data-page (surroundings), data-board (cells) and data-pieces. Without them
+   the first group of each kind applies, which is the Classic look.
+
+   Rules kept by tests/web/looks.test.mjs:
+   - every group of a kind sets the same names;
+   - pieces and marks have a rim in the opposite shade, so that one of the two
+     stands out on any cell of any board;
+   - text can be read on every page colour. */
+
+/* ---- Pages ------------------------------------------------------------- */
+
+:root, [data-page="light"] {
+  color-scheme: light;
+  --bg: #f3f9ff;
+  --surface: #ffffff;
+  --panel: #f8f9fa;        /* table hover, quiet boxes */
+  --track: #f1f3f4;        /* menu hover, empty part of a bar */
+  --border: #dadce0;
+  --border-light: #e8eaed;
+  --text: #202124;
+  --text-muted: #5f6368;
+  --accent: #1a73e8;
+  --accent-strong: #1557b0;
+  --accent-wash: #e8f0fe;
+  --on-accent: #ffffff;
+  --success: #188038;
+  --failed: #c5221f;
+  --error-wash: #fce8e6;
+  --warn: #b06000;
+  --disabled: #757a80;
+  --axis: #5f6368;
+  --neutral: #9aa0a6;
+  --browser-bar: #1a73e8;
+  --series-1: #1a73e8;
+  --series-2: #d93025;
+  --series-3: #188038;
+  --series-4: #b06000;
+  --series-5: #8430ce;
+  --series-6: #007b83;
+  --series-7: #5f6368;
+  --series-8: #c5221f;
+}
+
+[data-page="warm"] {
+  color-scheme: light;
+  --bg: #efe4d3;
+  --surface: #fdf8f0;
+  --panel: #f7eedf;
+  --track: #f0e4d1;
+  --border: #d9c7ac;
+  --border-light: #e8dac4;
+  --text: #2e2218;
+  --text-muted: #6b5744;
+  --accent: #8a4b1f;
+  --accent-strong: #6d3812;
+  --accent-wash: #f6e6d2;
+  --on-accent: #ffffff;
+  --success: #2f6b2f;
+  --failed: #a62a1c;
+  --error-wash: #f8e1d8;
+  --warn: #8a5200;
+  --disabled: #85735f;
+  --axis: #6b5744;
+  --neutral: #a39380;
+  --browser-bar: #8a4b1f;
+  --series-1: #8a4b1f;
+  --series-2: #1f5f8a;
+  --series-3: #2f6b2f;
+  --series-4: #a86400;
+  --series-5: #7a3fa0;
+  --series-6: #00707a;
+  --series-7: #6b5744;
+  --series-8: #a62a1c;
+}
+
+[data-page="dark"] {
+  color-scheme: dark;
+  --bg: #12151b;
+  --surface: #1c2028;
+  --panel: #232833;
+  --track: #2b313d;
+  --border: #3b4250;
+  --border-light: #2d3340;
+  --text: #e8eaed;
+  --text-muted: #a8b0bd;
+  --accent: #8ab4f8;
+  --accent-strong: #aecbfa;
+  --accent-wash: #263349;
+  --on-accent: #10203a;
+  --success: #81c995;
+  --failed: #f6a49d;
+  --error-wash: #43262a;
+  --warn: #fdd663;
+  --disabled: #7f8896;
+  --axis: #a8b0bd;
+  --neutral: #7f8896;
+  --browser-bar: #1c2028;
+  --series-1: #8ab4f8;
+  --series-2: #f6a49d;
+  --series-3: #81c995;
+  --series-4: #fdd663;
+  --series-5: #c58af9;
+  --series-6: #78d9ec;
+  --series-7: #a8b0bd;
+  --series-8: #ff8bcb;
+}
+
+/* ---- Boards -------------------------------------------------------------
+   cell-a and cell-b alternate. cell-lit is a line that has just scored or won.
+   rate is laid over a cell, stronger for moves the network likes more. */
+
+:root, [data-board="classic"] {
+  --cell-a: #ffffff;
+  --cell-b: #ffffff;
+  --cell-lit: #ceead6;
+  --cell-hover: #e8f0fe;
+  --cell-edge: #dadce0;
+  --cell-gap: 0px;
+  --cell-radius: 0px;
+  --cell-texture: none;
+  --cell-texture-size: 800%;
+  --cell-text: #202124;
+  --rate: #1a73e8;
+  --board-colour: transparent;
+  --board-texture: none;
+  --board-pad: 0px;
+  --board-label: var(--text-muted);
+  --mark-win: #188038;
+  --mark-block: #c5221f;
+  --mark-hint: #1a73e8;
+  --mark-last: #5f6368;
+  --mark-rim: #ffffff;
+}
+
+[data-board="mono"] {
+  --cell-a: #ffffff;
+  --cell-b: #8b8b8b;
+  --cell-lit: #ffe27a;
+  --cell-hover: #dcdcdc;
+  --cell-edge: #8b8b8b;
+  --cell-gap: 0px;
+  --cell-radius: 0px;
+  --cell-texture: none;
+  --cell-texture-size: 800%;
+  --cell-text: #000000;
+  --rate: #ffc400;
+  --board-colour: #1b1b1b;
+  --board-texture: none;
+  --board-pad: 10px;
+  --board-label: #ffffff;
+  --mark-win: #0b5a25;
+  --mark-block: #a3120f;
+  --mark-hint: #0b4fb3;
+  --mark-last: #111111;
+  --mark-rim: #ffffff;
+}
+
+[data-board="green"] {
+  --cell-a: #f0f0d8;
+  --cell-b: #6b9a58;
+  --cell-lit: #ffe27a;
+  --cell-hover: #d5e3a8;
+  --cell-edge: #6b9a58;
+  --cell-gap: 0px;
+  --cell-radius: 0px;
+  --cell-texture: none;
+  --cell-texture-size: 800%;
+  --cell-text: #0e1a0a;
+  --rate: #ffd400;
+  --board-colour: #2f5230;
+  --board-texture: none;
+  --board-pad: 10px;
+  --board-label: #f0f0d8;
+  --mark-win: #0b4a1f;
+  --mark-block: #a3120f;
+  --mark-hint: #0b4fb3;
+  --mark-last: #1f2d18;
+  --mark-rim: #ffffff;
+}
+
+[data-board="wood"] {
+  --cell-a: #efd5a7;
+  --cell-b: #b27a48;
+  --cell-lit: #ffe98f;
+  --cell-hover: #f8e6c0;
+  --cell-edge: #a06a3c;
+  --cell-gap: 0px;
+  --cell-radius: 0px;
+  --cell-texture: url("../images/wood.svg");
+  --cell-texture-size: 800%;
+  --cell-text: #1a0d04;
+  --rate: #ffd400;
+  --board-colour: #55311a;
+  --board-texture: url("../images/wood.svg");
+  --board-pad: 14px;
+  --board-label: #f6e3c2;
+  --mark-win: #0b4a1f;
+  --mark-block: #8f0f0c;
+  --mark-hint: #0b4fb3;
+  --mark-last: #2e1a0c;
+  --mark-rim: #fff6e0;
+}
+
+[data-board="glass"] {
+  --cell-a: #2c5679;
+  --cell-b: #234766;
+  --cell-lit: #2f7d6d;
+  --cell-hover: #3a6d96;
+  --cell-edge: #5f8fb5;
+  --cell-gap: 5px;
+  --cell-radius: 9px;
+  --cell-texture: linear-gradient(155deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.05) 38%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.1));
+  --cell-texture-size: 100%;
+  --cell-text: #ffffff;
+  --rate: #1b9ad6;
+  --board-colour: #10263c;
+  --board-texture: radial-gradient(circle at 20% 10%, rgba(110, 200, 255, 0.35), transparent 55%), radial-gradient(circle at 90% 95%, rgba(150, 120, 255, 0.3), transparent 55%);
+  --board-pad: 12px;
+  --board-label: #d5e8f7;
+  --mark-win: #7dffb0;
+  --mark-block: #ffb3ab;
+  --mark-hint: #ffffff;
+  --mark-last: #d5e8f7;
+  --mark-rim: #0a1a2a;
+}
+
+[data-board="midnight"] {
+  --cell-a: #2f3747;
+  --cell-b: #232937;
+  --cell-lit: #3d6650;
+  --cell-hover: #46516a;
+  --cell-edge: #3a4357;
+  --cell-gap: 0px;
+  --cell-radius: 0px;
+  --cell-texture: none;
+  --cell-texture-size: 800%;
+  --cell-text: #ffffff;
+  --rate: #3f7be0;
+  --board-colour: #151922;
+  --board-texture: none;
+  --board-pad: 10px;
+  --board-label: #b9c2d3;
+  --mark-win: #81e6a5;
+  --mark-block: #ffa39b;
+  --mark-hint: #a9c8ff;
+  --mark-last: #d3d9e6;
+  --mark-rim: #0d1017;
+}
+
+[data-board="marble"] {
+  --cell-a: #f7f6f3;
+  --cell-b: #858e98;
+  --cell-lit: #ffe59a;
+  --cell-hover: #dfe6ee;
+  --cell-edge: #7c8590;
+  --cell-gap: 0px;
+  --cell-radius: 0px;
+  --cell-texture: url("../images/marble.svg");
+  --cell-texture-size: 800%;
+  --cell-text: #0d1115;
+  --rate: #ffcf33;
+  --board-colour: #3a424b;
+  --board-texture: url("../images/marble.svg");
+  --board-pad: 14px;
+  --board-label: #f7f6f3;
+  --mark-win: #0b5a25;
+  --mark-block: #a3120f;
+  --mark-hint: #0b4fb3;
+  --mark-last: #20272e;
+  --mark-rim: #ffffff;
+}
+
+[data-board="ocean"] {
+  --cell-a: #e4f2f8;
+  --cell-b: #4f92b0;
+  --cell-lit: #ffe59a;
+  --cell-hover: #c3e4f1;
+  --cell-edge: #4f92b0;
+  --cell-gap: 0px;
+  --cell-radius: 0px;
+  --cell-texture: none;
+  --cell-texture-size: 800%;
+  --cell-text: #04141d;
+  --rate: #ffe04d;
+  --board-colour: #123f58;
+  --board-texture: none;
+  --board-pad: 10px;
+  --board-label: #e4f2f8;
+  --mark-win: #0b4a1f;
+  --mark-block: #8f0f0c;
+  --mark-hint: #0b3f94;
+  --mark-last: #0b2a3b;
+  --mark-rim: #ffffff;
+}
+
+/* ---- Pieces ------------------------------------------------------------- */
+
+:root, [data-pieces="classic"] {
+  --p1: #1a73e8;
+  --p1-rim: #ffffff;
+  --p2: #202124;
+  --p2-rim: #ffffff;
+  --p-shine: none;
+}
+
+[data-pieces="mono"] {
+  --p1: #111111;
+  --p1-rim: #ffffff;
+  --p2: #ffffff;
+  --p2-rim: #111111;
+  --p-shine: none;
+}
+
+[data-pieces="green"] {
+  --p1: #14532d;
+  --p1-rim: #ffffff;
+  --p2: #9c2a10;
+  --p2-rim: #ffffff;
+  --p-shine: none;
+}
+
+[data-pieces="wood"] {
+  --p1: #3b2010;
+  --p1-rim: #fff6e6;
+  --p2: #8a1c1c;
+  --p2-rim: #fff6e6;
+  --p-shine: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 52%);
+}
+
+[data-pieces="glass"] {
+  --p1: #7fdfff;
+  --p1-rim: #06243a;
+  --p2: #ffb85c;
+  --p2-rim: #3a1f00;
+  --p-shine: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 46%);
+}
+
+[data-pieces="midnight"] {
+  --p1: #8ab4f8;
+  --p1-rim: #0c1730;
+  --p2: #f6c177;
+  --p2-rim: #2e1c04;
+  --p-shine: none;
+}
+
+[data-pieces="marble"] {
+  --p1: #22313f;
+  --p1-rim: #ffffff;
+  --p2: #7a4a12;
+  --p2-rim: #ffffff;
+  --p-shine: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 52%);
+}
+
+[data-pieces="ocean"] {
+  --p1: #0b3c5d;
+  --p1-rim: #ffffff;
+  --p2: #8c2f39;
+  --p2-rim: #ffffff;
+  --p-shine: none;
+}

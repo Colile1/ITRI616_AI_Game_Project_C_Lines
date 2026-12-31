@@ -1,9 +1,9 @@
 /* game.css - what C_lines adds to the house theme: the board, the play layout
-   and small-screen rules. Uses only the tokens defined in theme.css. */
+   and small-screen rules. Colours come from looks.css. */
 
 [hidden] { display: none !important; }
 
-:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .app-bar .app-name { color: inherit; text-decoration: none; }
 
@@ -21,7 +21,7 @@
 
 .button-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .button-row .btn-secondary, .button-row .btn-primary { padding: 8px 16px; }
-.btn-secondary:disabled { color: #757a80; cursor: not-allowed; background: var(--grey-50); border-color: var(--border); }
+.btn-secondary:disabled { color: var(--disabled); cursor: not-allowed; background: var(--panel); border-color: var(--border); }
 
 .setup select { width: 100%; }
 .setup .field-group { flex: 1 1 200px; }
@@ -30,6 +30,9 @@
 .board {
   display: grid;
   grid-template-columns: 20px repeat(8, minmax(0, 1fr));
+  gap: var(--cell-gap);
+  padding: 0 var(--board-pad) var(--board-pad) 0;
+  background: var(--board-texture) var(--board-colour);
   user-select: none;
   touch-action: manipulation;
 }
@@ -37,7 +40,7 @@
 
 .board-label {
   font-size: 12px;
-  color: var(--text-muted);
+  color: var(--board-label);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -46,22 +49,38 @@
 
 .cell {
   position: relative;
+  isolation: isolate;
   aspect-ratio: 1;
   min-width: 0;
   padding: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--cell-edge);
+  border-radius: var(--cell-radius);
   margin: 0 -1px -1px 0;
-  background: var(--surface);
+  /* One texture runs across the whole board: each cell shows its own part. */
+  background: var(--cell-texture) calc(var(--col) * 100% / 7) calc(var(--row) * 100% / 7) / var(--cell-texture-size) var(--cell-a);
   font: inherit;
   font-size: 12px;
-  color: var(--text);
+  color: var(--cell-text);
   cursor: pointer;
 }
+.cell[data-shade="b"] { background-color: var(--cell-b); }
 .cell[aria-disabled="true"] { cursor: default; }
-.cell:not([aria-disabled="true"]):hover { background-color: var(--blue-wash); }
-.cell:focus-visible { z-index: 2; outline-offset: -3px; }
+.cell:not([aria-disabled="true"]):hover { background-color: var(--cell-hover); }
+.cell:focus-visible { z-index: 2; outline: none; box-shadow: 0 0 0 3px var(--mark-last), 0 0 0 5px var(--mark-rim); }
 
-/* Pieces differ by shape as well as colour: a solid disc and an open ring. */
+/* What the network thinks of a cell: under the number, over the cell. */
+.cell.rated::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--rate);
+  opacity: calc(0.45 * var(--rating));
+}
+
+/* Pieces differ by shape as well as colour: a solid disc and an open ring. The
+   thin rim keeps them visible on a cell of nearly the same shade. */
 .cell[data-owner="1"]::before,
 .cell[data-owner="2"]::before,
 .piece-key::before {
@@ -70,13 +89,21 @@
   inset: 16%;
   border-radius: 50%;
 }
-.cell[data-owner="1"]::before, .piece-key.p1::before { background: var(--blue); }
-.cell[data-owner="2"]::before, .piece-key.p2::before { border: clamp(4px, 1vw, 9px) solid var(--text); }
-.cell.last { box-shadow: inset 0 0 0 2px var(--text-muted); }
-.cell.line { background: #ceead6; }
-.cell.win { box-shadow: inset 0 0 0 3px var(--success); }
-.cell.block { box-shadow: inset 0 0 0 3px var(--failed); }
-.cell.hint { box-shadow: inset 0 0 0 3px var(--blue); }
+.cell[data-owner="1"]::before, .piece-key.p1::before {
+  background: var(--p-shine) var(--p1);
+  box-shadow: 0 0 0 2px var(--p1-rim);
+}
+.cell[data-owner="2"]::before, .piece-key.p2::before {
+  border: var(--ring-width, clamp(4px, 1vw, 9px)) solid var(--p2);
+  box-shadow: 0 0 0 2px var(--p2-rim), inset 0 0 0 2px var(--p2-rim);
+}
+
+/* Marks differ by line as well as colour: solid, dashed and dotted. */
+.cell.line { background-color: var(--cell-lit); }
+.cell.last { box-shadow: inset 0 0 0 2px var(--mark-last), inset 0 0 0 4px var(--mark-rim); }
+.cell.win, .cell.block, .cell.hint { outline: 3px solid var(--mark-win); outline-offset: -3px; box-shadow: inset 0 0 0 5px var(--mark-rim); }
+.cell.block:not(.win) { outline: 3px dashed var(--mark-block); }
+.cell.hint { outline: 4px dotted var(--mark-hint); outline-offset: -4px; }
 .cell.dropped::before { animation: drop 160ms ease-out; }
 @keyframes drop { from { transform: scale(0.5); opacity: 0; } }
 
@@ -86,11 +113,11 @@
 
 .players { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border-light); border: 1px solid var(--border-light); }
 .player { background: var(--surface); padding: 12px; display: flex; gap: 8px; align-items: center; min-width: 0; }
-.player.to-move { background: var(--blue-wash); }
+.player.to-move { background: var(--accent-wash); }
 .player-score { font-size: 22px; margin-left: auto; }
 
-.meter { height: 12px; background: var(--grey-100); }
-.meter > span { display: block; height: 100%; width: 50%; background: var(--blue); transition: width 200ms; }
+.meter { height: 12px; background: var(--track); }
+.meter > span { display: block; height: 100%; width: 50%; background: var(--accent); transition: width 200ms; }
 
 .move-list { max-height: 120px; padding: 8px 12px; margin: 0; }
 .rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
@@ -98,7 +125,7 @@
 .data-table td.wrap { white-space: normal; min-width: 220px; }
 .line-chart path { fill: none; stroke-width: 2; }
 .site-footer { font-size: 13px; color: var(--text-muted); }
-a { color: var(--blue-dark); }
+a { color: var(--accent-strong); }
 
 @media (max-width: 960px) {
   .shell { flex-direction: column; }
@@ -120,9 +147,14 @@ a { color: var(--blue-dark); }
   .meter > span { transition: none; }
 }
 
+/* High-contrast system settings remove shadows, so the focus needs a line. */
+@media (forced-colors: active) {
+  .cell:focus-visible { outline: 3px solid Highlight; }
+}
+
 a.btn-primary { text-decoration: none; display: inline-block; }
 
-.friend-block { padding: 12px; background: var(--blue-wash); }
+.friend-block { padding: 12px; background: var(--accent-wash); }
 .friend-block .hint { margin: 0 0 8px; color: var(--text); }
 .review-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .review-list li { display: flex; gap: 12px; align-items: center; justify-content: space-between; font-size: 14px; }

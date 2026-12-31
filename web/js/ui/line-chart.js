@@ -28,7 +28,7 @@ export function lineChart(x, series, { xTitle, yTitle, yMax, format, caption, la
 
   for (let n = 0; n <= Y_STEPS; n++) {
     const value = (yMax * n) / Y_STEPS;
-    svg.append(svgEl("line", { x1: EDGE.left, x2: WIDTH - EDGE.right, y1: toY(value), y2: toY(value), stroke: "#e8eaed" }));
+    svg.append(svgEl("line", { x1: EDGE.left, x2: WIDTH - EDGE.right, y1: toY(value), y2: toY(value), stroke: "var(--border-light)" }));
     text(format(value), { x: EDGE.left - 8, y: toY(value) + 4, "text-anchor": "end", class: "tick" });
   }
   for (let n = 0; n <= X_STEPS; n++) {

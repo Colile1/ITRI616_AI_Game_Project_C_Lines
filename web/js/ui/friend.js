@@ -6,7 +6,7 @@
 import { cellName } from "../engine/board.js";
 import { encodeGame } from "./share.js";
 
-const COLOURS = ["", "the blue disc", "the black ring"];
+const SHAPES = ["", "the solid disc", "the ring"]; // not colours: a friend may use another theme
 
 /** Link that hands the turn to the friend. Inputs: page - address of the Play page; game. */
 export function friendLink(page, game) {
@@ -17,11 +17,11 @@ export function friendLink(page, game) {
 
 /** What to tell someone who has just opened a friend's link. */
 export function welcomeText(game) {
-  const colour = `You are ${COLOURS[game.human]}.`;
-  if (!game.moves.length) return `A friend invited you to a game. ${colour} You start.`;
+  const shape = `You are ${SHAPES[game.human]}.`;
+  if (!game.moves.length) return `A friend invited you to a game. ${shape} You start.`;
   const last = `Your friend played ${cellName(game.moves.at(-1))}.`;
   if (game.result.over) return `${last} The game is over.`;
-  return game.humanToMove ? `${last} ${colour}` : "This link is for your friend. Send it to them to carry on.";
+  return game.humanToMove ? `${last} ${shape}` : "This link is for your friend. Send it to them to carry on.";
 }
 
 /** Why the link has to be sent now, shown beside the Send button. */
