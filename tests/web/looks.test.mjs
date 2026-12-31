@@ -6,7 +6,9 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
+import vm from "node:vm";
 import { BOARDS, PAGES, PIECES, THEMES, cleanLook, themeOf } from "../../web/js/ui/looks.js";
+import { loadLook, saveLook } from "../../web/js/ui/storage.js";
 
 const web = new URL("../../web/", import.meta.url);
 const read = (path) => readFileSync(new URL(path, web), "utf8");
@@ -129,4 +131,42 @@ test("damaged or unknown choices fall back to Classic, one part at a time", () =
   assert.deepEqual(cleanLook({ board: "wood", pieces: "lava" }), { ...classic, board: "wood" });
   assert.equal(themeOf(classic), "classic");
   assert.equal(themeOf({ ...classic, board: "wood" }), null);
+});
+
+/** Run look-boot.js as a page would. Output: the names it put on the page, and the device switch. */
+function bootPage(data, deviceIsDark = false) {
+  const dataset = {}, device = { matches: deviceIsDark, addEventListener: (name, run) => { device.change = run; } };
+  const window = { localStorage: { getItem: (key) => data[key] ?? null }, matchMedia: () => device, addEventListener() {} };
+  vm.runInNewContext(read("js/look-boot.js"), { window, document: { documentElement: { dataset } } });
+  return { dataset, device };
+}
+
+test("a saved look is applied before the page is drawn", () => {
+  const data = {};
+  const store = { getItem: (key) => data[key] ?? null, setItem: (key, value) => { data[key] = value; } };
+  const look = { board: "wood", pieces: "glass", page: "warm" };
+  saveLook(store, look);
+  assert.deepEqual(loadLook(store), look);
+  assert.deepEqual({ ...bootPage(data).dataset }, look);
+  for (const damaged of ["{broken", "null", "7"]) {
+    assert.deepEqual({ ...bootPage({ "c-lines.look": damaged }).dataset }, { board: "classic", pieces: "classic", page: "light" });
+  }
+});
+
+test("the page follows the device when asked to", () => {
+  const data = { "c-lines.look": JSON.stringify({ page: "auto" }) };
+  assert.equal(bootPage(data, false).dataset.page, "light");
+  const { dataset, device } = bootPage(data, true);
+  assert.equal(dataset.page, "dark");
+  device.matches = false;
+  device.change();
+  assert.equal(dataset.page, "light");
+});
+
+test("every page applies the look first and offers the panel", () => {
+  for (const page of readdirSync(web).filter((name) => name.endsWith(".html"))) {
+    const html = read(page);
+    assert.ok(html.indexOf("js/look-boot.js") > 0 && html.indexOf("js/look-boot.js") < html.indexOf("css/looks.css"), page);
+    assert.match(html, /js\/ui\/look-panel\.js/, page);
+  }
 });

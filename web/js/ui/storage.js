@@ -7,6 +7,7 @@ const RECORD_KEY = "c-lines.record";
 const SETUP_KEY = "c-lines.setup";
 const PUZZLE_KEY = "c-lines.puzzles";
 const GAME_KEY = "c-lines.game";
+const LOOK_KEY = "c-lines.look"; // also read by look-boot.js
 
 /** Read a stored object. Output: the object, or {} when absent or unreadable. */
 function read(store, key) {
@@ -39,6 +40,9 @@ export function openStore() {
 
 export const loadSetup = (store) => read(store, SETUP_KEY);
 export const saveSetup = (store, setup) => write(store, SETUP_KEY, setup);
+/** The chosen look: {board, pieces, page}, not yet checked. */
+export const loadLook = (store) => read(store, LOOK_KEY);
+export const saveLook = (store, look) => write(store, LOOK_KEY, look);
 export const loadRecord = (store) => read(store, RECORD_KEY);
 
 /** The unfinished game, as a link fragment, or "" when there is none. */
