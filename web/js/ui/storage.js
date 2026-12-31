@@ -5,6 +5,7 @@
 
 const RECORD_KEY = "c-lines.record";
 const SETUP_KEY = "c-lines.setup";
+const PUZZLE_KEY = "c-lines.puzzles";
 const GAME_KEY = "c-lines.game";
 
 /** Read a stored object. Output: the object, or {} when absent or unreadable. */
@@ -43,6 +44,14 @@ export const loadRecord = (store) => read(store, RECORD_KEY);
 /** The unfinished game, as a link fragment, or "" when there is none. */
 export const loadGame = (store) => read(store, GAME_KEY).fragment ?? "";
 export const saveGame = (store, fragment) => write(store, GAME_KEY, { fragment });
+
+export const loadPuzzles = (store) => read(store, PUZZLE_KEY);
+
+/** Keep the first result for a puzzle; solving it again changes nothing. */
+export function savePuzzle(store, number, result) {
+  const results = loadPuzzles(store);
+  if (!results[number]) write(store, PUZZLE_KEY, { ...results, [number]: result });
+}
 
 /** Add one finished game. Input: result - "won", "lost" or "drew". Output: new record. */
 export function addResult(store, opponentId, result) {

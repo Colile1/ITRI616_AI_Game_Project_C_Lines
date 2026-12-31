@@ -50,6 +50,14 @@ export function winningMoves({ grid, toMove }, n) {
   return candidates(board, toMove).filter((cell) => having(board, cell, toMove, () => holds(board, toMove, n - 1)));
 }
 
+/** True when taking this cell keeps a win within n own moves, counting it. */
+export function winsWith({ grid, toMove }, cell, n) {
+  const board = new SearchBoard(grid);
+  if (board.finishers(toMove).includes(cell)) return true;
+  return n > 1 && candidates(board, toMove).includes(cell)
+    && having(board, cell, toMove, () => holds(board, toMove, n - 1));
+}
+
 /** True when the player to move can force a win within n of their own moves. */
 export function canWin({ grid, toMove }, n) {
   return grid.includes(EMPTY) && canForce(new SearchBoard(grid), toMove, n);

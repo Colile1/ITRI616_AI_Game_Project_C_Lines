@@ -18,8 +18,10 @@ The goal of this version is one link that anyone can open on a phone and play wi
 
 - Play two modes against eight opponents, or against someone next to you
 - Switch on **Show what the network sees** to get its rating of every cell
-- Ask for a hint, take back moves, and keep a record on your device
-- Send a finished game as a link, step through it, and play on from any point
+- Solve a [daily puzzle](https://colile1.github.io/c-lines/puzzle.html): one move forces the win, and only one
+- Play a friend on another device by sending a link back and forth
+- Review a finished game: see the moves that cost you most, and replay from there
+- Ask for a hint, take back moves, and carry on an unfinished game later
 - Install it on a phone or computer and play without a connection
 
 The visitors it was designed for are described in [user journeys](docs/user-journeys.md).
@@ -48,6 +50,10 @@ The board becomes ten 8 x 8 grids, a small residual network gives every cell a v
 **Test the port against the original.** The rules now exist in two languages. Python exports 60 positions with its scores, results, network inputs and outputs, and [the JavaScript must reproduce them](tests/web/golden.test.mjs) on every push.
 
 **Distrust a perfect score.** Training logs said the points network won 100% of games against the rule-based player. New measurements said about a quarter. The original player had a fault that made it stop playing halfway through each game. It is now fixed, and tests check that the practice opponents keep playing. A second check showed that a one-line rule could match the network's best contribution. [How both were found, and what they change](docs/benchmark-finding.md).
+
+**Prove the puzzles, do not trust them.** A generator keeps only positions with exactly one winning first move, and the tests prove all 366 again on every push. The [solver](web/js/ai/solver.js) behind it is itself compared with a slow brute-force check.
+
+**Let two people play without a server.** The whole game fits in a link, so friends pass links through any chat app. It is slower than live play, but it is free, private and needs no upkeep.
 
 **Limit the search by positions, not seconds.** The search opponent stops after a fixed number of positions, so it plays the same on a slow phone as on a fast laptop, and results can be repeated.
 
