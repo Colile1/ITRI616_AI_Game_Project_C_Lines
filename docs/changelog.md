@@ -2,6 +2,13 @@
 
 What changed, why, how and how it was checked. Newest first. Entries are added and not rewritten. Plans are in [plans](plans/README.md).
 
+## 1 January 2027: the full training run moves to GitHub
+
+- **Why:** the pilot showed that GitHub's free machines are fast enough: about 3,300 games an hour, so 10,000 games should take about 3 hours. No browser tab has to stay open, as it would in Colab. Plan 002, step 7.
+- **What:** a "Full training" job, started by hand, with the same settings as the notebook.
+- **How:** `.github/workflows/train.yml` uses `scripts/colab_session.py`. It stops itself before GitHub's 6-hour limit, saves its files either way, and can continue a stopped run.
+- **Limit:** continuing a stopped run on GitHub has not been tried.
+
 ## 31 December 2026: ready to retrain the points network
 
 - **Why:** the published points network beats no player that counts points. Repairing the practice opponent was not enough, because more was wrong. Plan 002, steps 1 to 6.

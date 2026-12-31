@@ -29,7 +29,7 @@ The second row was not known when the benchmark finding was written. The third r
 | 4 | Safe resuming | A stopped run continues at the next evaluation point and keeps its best version | Done |
 | 5 | A short pilot | The points margin against the teacher clearly improves within a few hundred games | Done: about -14 to -6 points in 1,000 games. See the [change log](../changelog.md) |
 | 6 | A Colab notebook that needs only "Run all" | It starts, resumes and reports without editing | Done |
-| 7 | The full run, `run_pts_006`, 10,000 games | The notebook says it is finished | To do (Colile, in Colab) |
+| 7 | The full run, `run_pts_006`, 10,000 games | The notebook says it is finished | In progress since 1 January 2027, on GitHub instead of Colab |
 | 8 | Publish the result | The network plays on the website and has a row in the strength table | To do |
 
 ## How it will be judged
