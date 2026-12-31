@@ -2,6 +2,15 @@
 
 What changed, why, how and how it was checked. Newest first. Entries are added and not rewritten. Plans are in [plans](plans/README.md).
 
+## 1 January 2027: choose your own look
+
+- **Why:** everybody had the same white board. People like a board that is theirs, and a bright white page is tiring in the evening. Plan 003, steps 3 to 5.
+- **What:** a Look button on every page. It offers Classic, Black and white, Green, Wood, Glass, Midnight, Marble and Ocean. Make your own mixes 8 boards, 8 sets of pieces and 4 page colours. Classic stays the default.
+- **How:** a look is three names, for example board "wood", pieces "glass" and page "dark". `web/js/look-boot.js` puts them on the page before anything is drawn, so the old look never flashes. The panel is `web/js/ui/look-panel.js`. Wood grain and marble veins are two drawings of less than half a kilobyte each, made for this project.
+- **Changed after looking at it:** the first wood grain was too busy behind the pieces, and lighter maple was needed for blue pieces to stand out on it.
+- **Checked:** every mix by the contrast test. For Wood and Marble, the typical shade of each cell was also measured on screenshots, because the test only knows the plain colours. All eight themes were looked at, as were the dark and warm pages, a phone-sized screen and use by keyboard alone.
+- **Limit:** a few dark streaks in the wood grain fall below the minimum contrast for blue pieces, though the cells as a whole do not. It has not been tried on a real phone.
+
 ## 1 January 2027: ready for themes
 
 - **Why:** players will be able to choose how their board looks. Colours were spread over seven files, and the pieces were called "blue disc" and "black ring", which is wrong in any other theme. Plan 003, steps 1 and 2.

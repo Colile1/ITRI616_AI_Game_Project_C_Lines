@@ -48,9 +48,9 @@ In three releases. Each one goes live when its checks pass.
 | 1 | Give every colour a name in one place | A theme can then change all of them. Some are now fixed inside the code | A test finds no fixed colour outside the theme files | Done |
 | 2 | Stop relying on colour | "Blue disc" and "green outline" are wrong as soon as the colours change | Pieces are named by shape, and the win, block and hint marks differ by line style as well as colour | Done |
 | | **Release B: the themes** | | | |
-| 3 | The Look panel and all eight themes | The choice Colile asked for | A choice applies at once, is kept after a reload, works on every page and offline, and the old look never flashes first | To do |
-| 4 | Dark and warm pages | Comfortable in the evening | Every page is readable on each, including the charts, menus and messages | To do |
-| 5 | Make your own | People like a board that is theirs | Every combination passes the contrast test | To do |
+| 3 | The Look panel and all eight themes | The choice Colile asked for | A choice applies at once, is kept after a reload, works on every page and offline, and the old look never flashes first | Done |
+| 4 | Dark and warm pages | Comfortable in the evening | Every page is readable on each, including the charts, menus and messages | Done |
+| 5 | Make your own | People like a board that is theirs | Every combination passes the contrast test | Done |
 | | **Release C: a better game screen** | | | |
 | 6 | Never lose a game by accident | The worst fault in the present interface | After anything that replaces an unfinished game, one press brings it back | To do |
 | 7 | A calmer play screen | Setting up and playing are different moments, but all controls show all the time | The setup choices disappear after the first move. On a 390 by 664 pixel screen, the board, turn and score fit without scrolling | To do |
