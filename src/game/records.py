@@ -98,12 +98,25 @@ def record_path(directory: Path = GAMES_DIR, when: Optional[datetime] = None) ->
     return Path(directory) / f"game_{stamp}.json"
 
 
-def _free_record_path(directory: Path) -> Path:
-    """First unused path from now on, so two quick saves never overwrite each other."""
-    when = datetime.now()
-    while record_path(directory, when).exists():
-        when += timedelta(milliseconds=1)
-    return record_path(directory, when)
+def _saved_at(path: Path) -> Optional[datetime]:
+    """Time encoded in a record's file name, or None for a foreign name."""
+    try:
+        return datetime.strptime(path.stem, "game_%Y%m%d_%H%M%S_%f")
+    except ValueError:
+        return None
+
+
+def _next_record_path(directory: Path) -> Path:
+    """Path for a new save, always sorting after every existing one.
+
+    Two saves can fall in the same millisecond, and the clock can be set back.
+    Either would overwrite a game, or file it as the oldest and prune it at once.
+    """
+    now = datetime.now()
+    saved = [t for t in map(_saved_at, directory.glob("game_*.json")) if t is not None]
+    if saved:
+        now = max(now, max(saved) + timedelta(milliseconds=1))
+    return record_path(directory, now)
 
 
 def save_record(record: GameRecord, directory: Path = GAMES_DIR) -> Optional[Path]:
@@ -111,7 +124,7 @@ def save_record(record: GameRecord, directory: Path = GAMES_DIR) -> Optional[Pat
     directory = Path(directory)
     try:
         directory.mkdir(parents=True, exist_ok=True)
-        path = _free_record_path(directory)
+        path = _next_record_path(directory)
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(asdict(record), indent=2))
         os.replace(tmp, path)

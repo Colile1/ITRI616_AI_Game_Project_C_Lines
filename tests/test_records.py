@@ -157,13 +157,14 @@ def test_g13_settings_missing_file_gives_defaults(tmp_path):
     assert load_settings(tmp_path / "absent.json") == DEFAULT_UI_SETTINGS
 
 
-def test_g14_saves_in_the_same_millisecond_are_both_kept(tmp_path, monkeypatch):
+def test_g14_saves_in_the_same_millisecond_keep_their_order(tmp_path, monkeypatch):
     class FrozenClock(records.datetime):
         @classmethod
         def now(cls, tz=None):
             return cls(2026, 8, 8, 12, 0, 0, 999000, tzinfo=tz)
 
     monkeypatch.setattr(records, "datetime", FrozenClock)
-    for i in range(3):
+    monkeypatch.setattr(records, "MAX_SAVED_GAMES", 3)
+    for i in range(6):
         records.save_record(_record(p1_score=float(i)), tmp_path)
-    assert [r.p1_score for _, r in records.list_records(tmp_path)] == [2.0, 1.0, 0.0]
+    assert [r.p1_score for _, r in records.list_records(tmp_path)] == [5.0, 4.0, 3.0]
