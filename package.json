@@ -1,0 +1,9 @@
+{
+  "name": "c-lines",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/web/*.test.mjs",
+    "start": "python -m http.server 8000 --directory web"
+  }
+}

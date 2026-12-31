@@ -1,0 +1,42 @@
+{
+ "modes": {
+  "points_full": {
+   "label": "Points game",
+   "summary": "Take turns placing a piece on any empty cell. Lines of three or more score, longer lines score far more, and the higher total wins when the board is full.",
+   "analyst": "run_pts_005-gen_005",
+   "hint": null,
+   "curve": "-"
+  },
+  "first_to_four": {
+   "label": "First to four",
+   "summary": "Take turns placing a piece on any empty cell. The first player to get four in a row, in any direction, wins at once.",
+   "analyst": "run_ftf_004-gen_013",
+   "hint": { "kind": "search" },
+   "curve": "-"
+  }
+ },
+ "opponents": [
+  { "id": "points-1", "name": "Apprentice", "label": "Apprentice", "mode": "points_full", "kind": "network", "model": "run_pts_002-gen_001", "games": 1000, "note": "-" },
+  { "id": "points-2", "name": "Adept", "label": "Adept", "mode": "points_full", "kind": "network", "model": "run_pts_002-gen_003", "games": 3000, "note": "-" },
+  { "id": "points-3", "name": "Strategist", "label": "Strategist", "mode": "points_full", "kind": "network", "model": "run_pts_002-gen_010", "games": 10000, "note": "-" },
+  { "id": "points-4", "name": "Veteran", "label": "Veteran", "mode": "points_full", "kind": "network", "model": "run_pts_004-gen_012", "games": 24000, "note": "-" },
+  { "id": "points-5", "name": "Champion", "label": "Champion", "mode": "points_full", "kind": "network", "model": "run_pts_005-gen_005", "games": 28000, "note": "-" },
+  { "id": "points-greedy", "name": "Calculator", "label": "Calculator", "mode": "points_full", "kind": "greedy", "note": "-" },
+  { "id": "four-1", "name": "Cadet", "label": "Cadet", "mode": "first_to_four", "kind": "network", "model": "run_ftf_004-gen_013", "games": 12000, "note": "-" },
+  { "id": "four-2", "name": "Tactician", "label": "Tactician", "mode": "first_to_four", "kind": "network", "model": "run_ftf_004-gen_013", "guard": true, "games": 12000, "note": "-" },
+  { "id": "four-3", "name": "Searcher", "label": "Searcher", "mode": "first_to_four", "kind": "search", "search": { "depth": 8, "nodes": 20000, "width": 12 }, "note": "-" }
+ ],
+ "baselines": {
+  "points_full": [
+   { "id": "random", "kind": "random", "label": "random moves", "about": "-" },
+   { "id": "lines", "kind": "lines", "label": "line builder", "about": "-" },
+   { "id": "greedy", "kind": "greedy", "label": "greedy scorer", "about": "-" }
+  ],
+  "first_to_four": [
+   { "id": "random", "kind": "random", "label": "random moves", "about": "-" },
+   { "id": "lines", "kind": "lines", "label": "line builder", "about": "-" },
+   { "id": "search", "kind": "search", "search": { "depth": 3, "nodes": 3000 }, "label": "shallow search", "about": "-" }
+  ]
+ },
+ "facts": [], "verdict": "-", "limits": []
+}

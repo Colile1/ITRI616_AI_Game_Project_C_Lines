@@ -1,0 +1,32 @@
+# Replay the strength tournament whenever the AI changes, and keep the table as
+# a download. Copy it to web/data/ladder.json to update the site.
+name: Strength ladder
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - web/js/ai/**
+      - web/js/engine/**
+      - web/models/**
+      - web/data/opponents.json
+      - scripts/ladder.mjs
+      - .github/workflows/ladder.yml
+
+permissions:
+  contents: read
+
+jobs:
+  ladder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node scripts/ladder.mjs --games 200 --threads 4 --out ladder.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ladder
+          path: ladder.json

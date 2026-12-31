@@ -1,0 +1,122 @@
+/* game.css - what C_lines adds to the house theme: the board, the play layout
+   and small-screen rules. Uses only the tokens defined in theme.css. */
+
+[hidden] { display: none !important; }
+
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.app-bar .app-name { color: inherit; text-decoration: none; }
+
+.play-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 620px) minmax(280px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.play-side { display: flex; flex-direction: column; gap: 16px; }
+
+.status-line { font-size: 17px; margin: 0; min-height: 26px; }
+
+.button-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.button-row .btn-secondary, .button-row .btn-primary { padding: 8px 16px; }
+.btn-secondary:disabled { color: #757a80; cursor: not-allowed; background: var(--grey-50); border-color: var(--border); }
+
+.setup select { width: 100%; }
+.setup .field-group { flex: 1 1 200px; }
+
+/* Board: a header strip of letters, a gutter of numbers, then 8 x 8 cells. */
+.board {
+  display: grid;
+  grid-template-columns: 20px repeat(8, minmax(0, 1fr));
+  user-select: none;
+  touch-action: manipulation;
+}
+.board-row { display: contents; }
+
+.board-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 20px;
+}
+
+.cell {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  margin: 0 -1px -1px 0;
+  background: var(--surface);
+  font: inherit;
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+}
+.cell[aria-disabled="true"] { cursor: default; }
+.cell:not([aria-disabled="true"]):hover { background-color: var(--blue-wash); }
+.cell:focus-visible { z-index: 2; outline-offset: -3px; }
+
+/* Pieces differ by shape as well as colour: a solid disc and an open ring. */
+.cell[data-owner="1"]::before,
+.cell[data-owner="2"]::before,
+.piece-key::before {
+  content: "";
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+}
+.cell[data-owner="1"]::before, .piece-key.p1::before { background: var(--blue); }
+.cell[data-owner="2"]::before, .piece-key.p2::before { border: clamp(4px, 1vw, 9px) solid var(--text); }
+.cell.last { box-shadow: inset 0 0 0 2px var(--text-muted); }
+.cell.line { background: #ceead6; }
+.cell.win { box-shadow: inset 0 0 0 3px var(--success); }
+.cell.block { box-shadow: inset 0 0 0 3px var(--failed); }
+.cell.hint { box-shadow: inset 0 0 0 3px var(--blue); }
+.cell.dropped::before { animation: drop 160ms ease-out; }
+@keyframes drop { from { transform: scale(0.5); opacity: 0; } }
+
+.piece-key { position: relative; display: inline-block; width: 24px; height: 24px; flex-shrink: 0; }
+.piece-key::before { inset: 3px; }
+.piece-key.p2::before { border-width: 5px; }
+
+.players { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border-light); border: 1px solid var(--border-light); }
+.player { background: var(--surface); padding: 12px; display: flex; gap: 8px; align-items: center; min-width: 0; }
+.player.to-move { background: var(--blue-wash); }
+.player-score { font-size: 22px; margin-left: auto; }
+
+.meter { height: 12px; background: var(--grey-100); }
+.meter > span { display: block; height: 100%; width: 50%; background: var(--blue); transition: width 200ms; }
+
+.move-list { max-height: 120px; padding: 8px 12px; margin: 0; }
+.rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.table-scroll { overflow-x: auto; }
+.data-table td.wrap { white-space: normal; min-width: 220px; }
+.line-chart path { fill: none; stroke-width: 2; }
+.site-footer { font-size: 13px; color: var(--text-muted); }
+a { color: var(--blue-dark); }
+
+@media (max-width: 960px) {
+  .shell { flex-direction: column; }
+  .nav-rail { width: 100%; padding: 0; border-right: none; border-bottom: 1px solid var(--border); }
+  .nav-rail ul { display: flex; overflow-x: auto; }
+  .nav-rail li a { margin: 0; padding: 0 16px; height: 44px; line-height: 44px; }
+  .play-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .app-bar { padding: 0 16px; }
+  .app-bar .breadcrumb { display: none; }
+  .content, .card { padding: 12px; }
+  .btn-primary, .btn-secondary { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell.dropped::before { animation: none; }
+  .meter > span { transition: none; }
+}
+
+a.btn-primary { text-decoration: none; display: inline-block; }
