@@ -52,6 +52,10 @@
               <button class="btn-secondary" type="button" id="step-last">Last</button>
               <button class="btn-primary" type="button" id="play-from-here">Play from here</button>
             </div>
+            <div class="friend-block" id="friend-block" hidden>
+              <p class="hint" id="friend-text"></p>
+              <button class="btn-primary" type="button" id="send">Send to your friend</button>
+            </div>
             <div class="button-row" id="game-controls">
               <button class="btn-primary" type="button" id="new-game">New game</button>
               <button class="btn-secondary" type="button" id="undo">Undo</button>
@@ -62,7 +66,7 @@
               <div class="field-group"><label for="mode">Game</label><select id="mode"></select></div>
               <div class="field-group"><label for="opponent">Opponent</label><select id="opponent"></select></div>
               <div class="field-group"><label for="side">Who starts</label>
-                <select id="side"><option value="1">You start</option><option value="2">The AI starts</option></select></div>
+                <select id="side"><option value="1">You start</option><option value="2">The other side starts</option></select></div>
             </div>
             <p class="hint" id="opponent-note"></p>
             <div class="checkbox-group">

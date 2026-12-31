@@ -11,7 +11,7 @@ export function playerNames(game, opponent) {
   if (game.opponentId === null) return ["", "Blue disc", "Black ring"];
   const names = ["", "", ""];
   names[game.human] = "You";
-  names[game.ai] = opponent.name;
+  names[game.ai] = game.isFriend ? "Your friend" : opponent.name;
   return names;
 }
 
@@ -19,6 +19,7 @@ export function playerNames(game, opponent) {
 export function statusText(game, names, thinking) {
   const { over, winner, tieBreak } = game.result;
   if (!over) {
+    if (game.isFriend && !game.humanToMove) return "Waiting for your friend.";
     if (thinking) return `${names[game.ai]} is thinking`;
     return game.humanToMove && game.opponentId !== null ? "Your turn. Choose an empty cell." : `${names[game.position.toMove]} to move`;
   }

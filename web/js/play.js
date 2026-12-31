@@ -6,14 +6,19 @@ import { MODE_FOUR, MODE_POINTS, PLAYER_1, cellName } from "./engine/board.js";
 import { threats } from "./engine/lines.js";
 import { startAi } from "./ui/ai-client.js";
 import { BoardView } from "./ui/board-view.js";
-import { Game } from "./ui/game.js";
+import { friendLink, sendLink, sendText, welcomeText } from "./ui/friend.js";
+import { FRIEND, Game } from "./ui/game.js";
 import { setUpInstall } from "./ui/install.js";
 import { drawPlayers, moveListText, opinion, playerNames, recordText, statusText } from "./ui/panel.js";
 import { decodeGame, encodeGame } from "./ui/share.js";
-import { addResult, loadRecord, loadSetup, openStore, saveSetup } from "./ui/storage.js";
+import { addResult, loadGame, loadRecord, loadSetup, openStore, saveGame, saveSetup } from "./ui/storage.js";
 
 const MIN_THINK_MS = 350; // a reply faster than this is easy to miss
 const TWO_PLAYERS = "two-players";
+const PEOPLE = [
+  { id: TWO_PLAYERS, label: "Two people, one device", note: "Take turns on the same screen." },
+  { id: FRIEND, label: "A friend, by link", note: "Each of you plays on your own device. Make a move, send the link, and your friend's reply comes back as a link." },
+];
 const byId = (id) => document.getElementById(id);
 const store = openStore();
 const ask = startAi();
@@ -51,8 +56,12 @@ function draw() {
   drawPlayers(byId("players"), game, names, game.mode === MODE_POINTS);
   byId("move-list").textContent = moveListText(game.moves);
   byId("undo").disabled = thinking || game.undoSize === 0;
-  byId("hint").disabled = over || !game.humanToMove || thinking;
+  byId("hint").disabled = over || !game.humanToMove || thinking || game.isFriend;
   byId("share").disabled = game.moves.length === 0;
+  byId("share").hidden = game.isFriend;
+  byId("show-values").disabled = game.isFriend; // help from the AI would not be fair on a friend
+  byId("friend-block").hidden = !game.isFriend || game.humanToMove;
+  byId("friend-text").textContent = sendText(game);
   byId("game-controls").hidden = replay !== null;
   byId("replay-controls").hidden = replay === null;
   byId("record").textContent = recordText(loadRecord(store)[game.opponentId], names[game.ai]);
@@ -68,7 +77,7 @@ function drawOverlayNotes(names, over) {
     byId("meter-fill").style.width = `${Math.round(share * 100)}%`;
   }
   const notes = [];
-  if (byId("show-values").checked) notes.push("The network rates every cell for the player to move: 100 is its favourite, 0 its least favourite.");
+  if (byId("show-values").checked && !game.isFriend) notes.push("The network rates every cell for the player to move: 100 is its favourite, 0 its least favourite.");
   if (byId("show-threats").checked) notes.push("Green outline: completes four in a row now. Red outline: the other side would.");
   byId("overlay-note").textContent = notes.join(" ");
   byId("overlay-note").hidden = notes.length === 0;
@@ -77,7 +86,7 @@ function drawOverlayNotes(names, over) {
 /** Refresh the network overlay for the current position, if it is switched on. */
 async function refreshValues() {
   overlayValues = null;
-  if (!byId("show-values").checked || game.result.over) return;
+  if (!byId("show-values").checked || game.result.over || game.isFriend) return;
   const mine = turn;
   const values = await ask("values", { moves: game.moves, model: analystModel() });
   if (mine !== turn) return;
@@ -89,7 +98,8 @@ async function refreshValues() {
 async function advance() {
   const mine = ++turn;
   hintCell = null;
-  thinking = !replay && !game.result.over && !game.humanToMove;
+  thinking = !replay && !game.result.over && !game.humanToMove && !game.isFriend;
+  if (!replay) rememberGame();
   overlayValues = null;
   draw();
   try {
@@ -104,9 +114,17 @@ async function advance() {
   }
 }
 
+/** Keep an unfinished game for the next visit. */
+function rememberGame() {
+  const unfinished = game.moves.length > 0 && !game.result.over;
+  const { mode, human, moves } = game;
+  saveGame(store, unfinished ? encodeGame({ mode, human, moves, opponentId: game.opponentId ?? TWO_PLAYERS }) : "");
+}
+
 function makeMove(cell) {
   game.place(cell);
-  if (game.humanResult && !game.recorded) {
+  game.sent = false;
+  if (game.humanResult && !game.isFriend && !game.recorded) {
     game.recorded = true; // undoing the end and replaying it does not count twice
     addResult(store, game.opponentId, game.humanResult);
   }
@@ -136,6 +154,16 @@ async function showHint() {
   }
 }
 
+async function sendToFriend() {
+  const link = friendLink(window.location.href, game);
+  const how = await sendLink(link, navigator, window.matchMedia("(pointer: coarse)").matches);
+  if (how === "cancelled") return;
+  if (how !== "blocked") game.sent = true;
+  draw();
+  if (how === "copied") showBanner(byId("page-banner"), "Link copied. Paste it into a message to your friend.", "info");
+  if (how === "blocked") showBanner(byId("page-banner"), `Send this link to your friend: ${link}`, "info");
+}
+
 async function copyLink() {
   const url = new URL(window.location.href);
   url.hash = encodeGame({ mode: game.mode, opponentId: game.opponentId ?? TWO_PLAYERS, human: game.human, moves: game.moves });
@@ -149,7 +177,7 @@ async function copyLink() {
 
 function fillOpponents(mode, chosen) {
   const options = config.opponents.filter((o) => o.mode === mode)
-    .map((o) => new Option(o.label, o.id)).concat(new Option("Two people, one device", TWO_PLAYERS));
+    .map((o) => new Option(o.label, o.id)).concat(PEOPLE.map((o) => new Option(o.label, o.id)));
   byId("opponent").replaceChildren(...options);
   if (options.some((option) => option.value === chosen)) byId("opponent").value = chosen;
   describeSetup();
@@ -157,10 +185,11 @@ function fillOpponents(mode, chosen) {
 
 function describeSetup() {
   const mode = byId("mode").value;
-  const opponent = config.opponents.find((o) => o.id === byId("opponent").value);
+  const chosen = byId("opponent").value;
+  const opponent = [...config.opponents, ...PEOPLE].find((o) => o.id === chosen);
   byId("mode-summary").textContent = config.modes[mode].summary;
-  byId("opponent-note").textContent = opponent?.note ?? "Take turns on the same screen.";
-  byId("side").disabled = !opponent;
+  byId("opponent-note").textContent = opponent.note;
+  byId("side").disabled = chosen === TWO_PLAYERS;
 }
 
 function showReplay(step) {
@@ -171,19 +200,51 @@ function showReplay(step) {
   advance();
 }
 
+/** Read a link fragment. Output: the game, or null when damaged or against an unknown opponent. */
+function knownGame(fragment) {
+  const found = decodeGame(fragment);
+  const known = found && (PEOPLE.some((o) => o.id === found.opponentId)
+    || config.opponents.some((o) => o.id === found.opponentId && o.mode === found.mode));
+  return known ? found : null;
+}
+
+/** Set the choices to match a game. Output: the game's details, ready for new Game(). */
+function adopt(found) {
+  byId("mode").value = found.mode;
+  fillOpponents(found.mode, found.opponentId);
+  byId("side").value = String(found.human);
+  return { ...found, opponentId: found.opponentId === TWO_PLAYERS ? null : found.opponentId };
+}
+
+/** Bring back the game that was open when the page was closed. Output: false when there is none. */
+function resumeGame() {
+  const saved = knownGame(loadGame(store));
+  if (!saved?.moves.length) return false;
+  game = new Game(adopt(saved));
+  advance();
+  showBanner(byId("page-banner"), "Your last game is back where you left it. Press New game to start again.", "info");
+  return true;
+}
+
 /** Open the game in the address bar. Output: false when there is none. */
 function openSharedGame() {
   if (!window.location.hash) return false;
-  const shared = decodeGame(window.location.hash);
-  const known = shared && (shared.opponentId === TWO_PLAYERS || config.opponents.some((o) => o.id === shared.opponentId && o.mode === shared.mode));
-  if (!known) {
+  const shared = knownGame(window.location.hash);
+  if (!shared) {
     showBanner(byId("page-banner"), "This game link is incomplete or damaged, so a new game was started instead.");
     return false;
   }
-  byId("mode").value = shared.mode;
-  fillOpponents(shared.mode, shared.opponentId);
-  byId("side").value = String(shared.human);
-  replay = { ...shared, opponentId: shared.opponentId === TWO_PLAYERS ? null : shared.opponentId };
+  const details = adopt(shared);
+  if (shared.opponentId === FRIEND) {
+    // A reload must bring back the saved game, not this older position.
+    window.history.replaceState(null, "", window.location.pathname);
+    replay = null;
+    game = new Game(details);
+    advance();
+    showBanner(byId("page-banner"), welcomeText(game), "info");
+    return true;
+  }
+  replay = details;
   showReplay(shared.moves.length);
   return true;
 }
@@ -196,6 +257,7 @@ function bindControls() {
   byId("undo").addEventListener("click", () => { game.undo(); advance(); });
   byId("hint").addEventListener("click", showHint);
   byId("share").addEventListener("click", copyLink);
+  byId("send").addEventListener("click", sendToFriend);
   byId("show-threats").addEventListener("change", draw);
   byId("show-values").addEventListener("change", () => { draw(); refreshValues().then(draw).catch(fail); });
   byId("step-first").addEventListener("click", () => showReplay(0));
@@ -228,6 +290,7 @@ async function main() {
   bindControls();
   if (!openSharedGame()) {
     const banner = byId("page-banner").textContent;
+    if (!banner && resumeGame()) return;
     startGame();
     if (banner) showBanner(byId("page-banner"), banner);
   }

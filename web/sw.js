@@ -17,7 +17,7 @@ const SHELL = [
   "js/engine/board.js", "js/engine/lines.js", "js/engine/rules.js",
   "js/ai/encoding.js", "js/ai/greedy.js", "js/ai/network.js", "js/ai/opponents.js",
   "js/ai/planner.js", "js/ai/search.js", "js/ai/worker.js",
-  "js/ui/ai-client.js", "js/ui/board-view.js", "js/ui/game.js", "js/ui/install.js",
+  "js/ui/ai-client.js", "js/ui/board-view.js", "js/ui/friend.js", "js/ui/game.js", "js/ui/install.js",
   "js/ui/line-chart.js", "js/ui/panel.js", "js/ui/share.js", "js/ui/storage.js",
 ];
 

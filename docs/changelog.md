@@ -2,6 +2,22 @@
 
 What changed, why, how and how it was checked. Newest first. Entries are added and not rewritten. Plans are in [plans](plans/README.md).
 
+## 31 December 2026: play a friend by link
+
+- **Why:** two people could only play on one screen. Plan 001, step 2.
+- **What:** choose "A friend, by link", make a move and send the link. The friend's reply comes back as another link.
+- **How:** the link holds the whole game (`web/js/ui/friend.js`), so there is no server and no account. Links now end in a fixed letter, because some chat apps trim punctuation from the end of a link. Older links still open.
+- **Choices:** hints and the network's view are off against a friend, to keep it fair. A move can be taken back until it is sent.
+- **Limit:** nothing stops a friend editing a link. That is acceptable between friends and would not be for a leaderboard.
+- **Checked:** two separate browsers played a full game by passing links.
+
+## 31 December 2026: carry on where you left off
+
+- **Why:** closing the page lost the game, which happens all the time on a phone. Plan 001, step 1.
+- **What:** an unfinished game comes back on the next visit. New game clears it.
+- **How:** the same text used in shared links is saved in the browser after every move. Finished games are not kept, so a result cannot be counted twice.
+- **Checked:** closed and reopened the page during a game; all pieces, the opponent and the turn came back.
+
 ## 31 December 2026: the short name, c-lines
 
 - **Why:** the project is a product now, and its link is meant to be shared. The old name was a course code.

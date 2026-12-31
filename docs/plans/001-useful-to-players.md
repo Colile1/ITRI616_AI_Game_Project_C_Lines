@@ -21,8 +21,8 @@ In this order, because each step is useful alone and the later ones reuse the ea
 
 | Step | What | Why it is worth doing | Finished when | Status |
 |---|---|---|---|---|
-| 1 | Carry on where you left off | Cheapest fix for the most common annoyance on a phone | Closing and reopening the page brings the game back | To do |
-| 2 | Play a friend by link | Two people can play from anywhere, through any chat app, with no account | Two separate browsers finish a game by passing links | To do |
+| 1 | Carry on where you left off | Cheapest fix for the most common annoyance on a phone | Closing and reopening the page brings the game back | Done |
+| 2 | Play a friend by link | Two people can play from anywhere, through any chat app, with no account | Two separate browsers finish a game by passing links | Done |
 | 3 | Game review | Turns a loss into a lesson, which is what makes a practice partner useful | After a game, the costliest move is shown with a better one | To do |
 | 4 | Daily puzzle | A two-minute reason to return, the same for everyone, so it can be compared with friends | Every puzzle is proven to have exactly one winning first move | To do |
 

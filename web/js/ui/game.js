@@ -6,6 +6,8 @@ import { PLAYER_1, PLAYER_2, fromMoves, newPosition, otherPlayer, play } from ".
 import { score } from "../engine/lines.js";
 import { decidingLine, outcome } from "../engine/rules.js";
 
+export const FRIEND = "friend"; // opponentId of someone playing by link on another device
+
 export class Game {
   /** Inputs: mode; opponentId - null for two people; human - the visitor's player number. */
   constructor({ mode, opponentId = null, human = PLAYER_1, moves = [] }) {
@@ -20,7 +22,9 @@ export class Game {
   get scores() { return [PLAYER_1, PLAYER_2].map((player) => score(this.position.grid, player)); }
   get winningLine() { return decidingLine(this.position.grid, this.result.winner); }
 
-  /** True when a person, not the AI, should move now. */
+  get isFriend() { return this.opponentId === FRIEND; }
+
+  /** True when the person at this screen should move now. */
   get humanToMove() {
     return !this.result.over && (this.opponentId === null || this.position.toMove === this.human);
   }
@@ -34,6 +38,8 @@ export class Game {
   /** How many moves an undo takes back: the AI's reply goes with the visitor's move. */
   get undoSize() {
     if (this.opponentId === null) return Math.min(1, this.moves.length);
+    // Only a move that has not been sent yet can be taken back from a friend.
+    if (this.isFriend) return this.moves.length && !this.sent && this.position.toMove !== this.human ? 1 : 0;
     let n = this.moves.length;
     do n--; while (n >= 0 && (n % 2 === 0 ? PLAYER_1 : PLAYER_2) !== this.human);
     return n < 0 ? 0 : this.moves.length - n;
