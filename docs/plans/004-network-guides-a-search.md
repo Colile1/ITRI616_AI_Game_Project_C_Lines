@@ -38,13 +38,30 @@ The network takes about 34 thousandths of a second per position on a laptop, as 
 
 These lines were written before the first test.
 
+## First test
+
+200 games each, from starts 0 to 99.
+
+| Players | Result | 95% range |
+|---|---|---|
+| Swap against the Planner | 33.5% | 26.5% to 40.5% |
+| Add against the Planner | 45.0% | 40.3% to 49.7% |
+| Add against Wide | 53.5% | 48.4% to 58.6% |
+| Tie against the Planner | 65.5% | 59.5% to 71.5% |
+| Wide against the Planner | 45.5% | 40.7% to 50.3% |
+| The Planner with eight cells per step against the Planner | 46.5% | 41.2% to 51.8% |
+
+Tie goes to the final test. The network is poor at suggesting moves, but seems good at settling ties.
+
+**Made stricter before the final test:** the Planner may simply settle ties badly, so that any other way would beat it. Tie must therefore also beat the same search that settles ties by the most central cell, and the one that settles them by chance. Its range must be wholly above 50% against all three.
+
 ## Steps
 
 | Step | What | Finished when | Status |
 |---|---|---|---|
 | 1 | A script that plays two players from shared starting positions | A player against itself scores exactly 50% | Done |
-| 2 | The three versions and Wide, outside the website code | Every move is legal | |
-| 3 | First test | One version is chosen | |
+| 2 | The three versions and Wide, outside the website code | Every move is legal | Done |
+| 3 | First test | One version is chosen | Done: Tie |
 | 4 | Final test on new positions | The table above gives an answer | |
 | 5 | Act on it: a new opponent or a published finding | It is on the website | |
 
