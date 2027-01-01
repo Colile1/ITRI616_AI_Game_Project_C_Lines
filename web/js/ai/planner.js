@@ -70,17 +70,19 @@ export function bestOf({ grid, toMove }, moves, { depth, width }) {
   return allBest(rated, (move) => move.value);
 }
 
-/** Settle a tie: the cell worth more now, then the more central one, which keeps more lines open. */
-export function settleTie(moves) {
-  return allBest(allBest(moves, (move) => move.worth), (move) => -centreDistance(move.cell));
-}
+/**
+ * Settle a tie: the most central cells, which keep more lines open. Taking the
+ * cell worth more points now sounds wiser but loses two games in three to this
+ * rule (docs/plans/004-network-guides-a-search.md).
+ */
+export const mostCentral = (moves) => allBest(moves, (move) => -centreDistance(move.cell));
 
 /**
- * Choose a cell by looking ahead. Equal results go to settleTie.
+ * Choose a cell by looking ahead. Equal results go to mostCentral.
  * Inputs: position; options.depth - moves ahead; options.width - moves tried
  * at each step; random - function returning [0, 1).
  */
 export function planPoints(position, { depth = 4, width = 8 } = {}, random) {
   const moves = shortlist(position.grid, position.toMove, width);
-  return pickOne(settleTie(bestOf(position, moves, { depth, width })), random).cell;
+  return pickOne(mostCentral(bestOf(position, moves, { depth, width })), random).cell;
 }

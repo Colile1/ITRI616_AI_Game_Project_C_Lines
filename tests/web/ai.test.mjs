@@ -10,7 +10,7 @@ import { outcome } from "../../web/js/engine/rules.js";
 import { greedyPoints, urgentCell } from "../../web/js/ai/greedy.js";
 import { parseModel } from "../../web/js/ai/network.js";
 import { chooseMove } from "../../web/js/ai/opponents.js";
-import { bestOf, planPoints, rateMove, shortlist } from "../../web/js/ai/planner.js";
+import { bestOf, mostCentral, planPoints, rateMove, shortlist } from "../../web/js/ai/planner.js";
 import { searchMove } from "../../web/js/ai/search.js";
 import { play } from "../../web/js/engine/board.js";
 
@@ -81,4 +81,10 @@ test("dropping hopeless moves early does not change which moves are best", () =>
     const wanted = list.filter((_, n) => exact[n] === Math.max(...exact)).map(({ cell }) => cell);
     assert.deepEqual(bestOf(position, list, options).map(({ cell }) => cell), wanted);
   }
+});
+
+test("the planner settles a tie by the centre, not by points now", () => {
+  const corner = { cell: 0, worth: 9 }, middle = { cell: 27, worth: 0 };
+  assert.deepEqual(mostCentral([corner, middle]), [middle]);
+  assert.ok([27, 28, 35, 36].includes(planPoints(newPosition(), { depth: 4, width: 8 }, () => 0)));
 });
