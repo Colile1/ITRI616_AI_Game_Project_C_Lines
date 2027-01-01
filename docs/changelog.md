@@ -9,7 +9,8 @@ What changed, why, how and how it was checked. Newest first. Entries are added a
 - **What:** the Planner now settles ties by the centre alone. Before, it took the cell worth more points at that moment, which its search had already counted. Hints use the same search, so they improve too. The learning page reports the finding.
 - **How:** `mostCentral` and `bestOf` in `web/js/ai/planner.js`. `bestOf` also drops hopeless moves early, which makes it about 8% faster.
 - **How it was tested:** `scripts/duel.mjs` starts each game with four random moves and plays it twice with sides swapped. What each result would mean was written first, and the final test used starts the first test had not. [The plan and its result](plans/004-network-guides-a-search.md).
-- **Checked:** dropping moves early gave the same move in 1,018 of 1,018 positions. 72 website tests pass.
+- **Checked:** dropping moves early gave the same move in 1,018 of 1,018 positions. 72 website tests pass. The final test was repeated on the finished code with identical numbers.
+- **Tournament:** the Planner now wins 100% against the line builder (was 99.5%) and 99% against the score counter (was 100%). Both differences are within chance. These rivals are too weak to show the improvement.
 - **Limits:** one network, asked once per move. The review page still uses its own, older way to name one of several equal moves.
 
 ## 1 January 2027: the retrained network plays, and did not fix the weakness
