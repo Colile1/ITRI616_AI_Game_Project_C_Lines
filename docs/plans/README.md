@@ -13,5 +13,6 @@ Each plan is a separate file and is kept after it is finished, so the thinking b
 | [005: Move my progress](005-move-my-progress.md) | Take results to another device without an account | January 2027 | Built. Next: try the QR code with a real phone |
 | [006: Optional accounts](006-optional-accounts.md) | How accounts would be built | January 2027 | Ready, not started. Waits for the signs listed in the plan |
 | [007: From prototype to product](007-prototype-to-product.md) | Lesson, trust, every browser, daily watch | January 2027 | Built. Next: the owner's list in the plan |
+| [008: From one game to the next](008-from-game-to-game.md) | A reason to play on, and releases that arrive whole | January 2027 | Built |
 
 What was actually changed, when and why is in the [change log](../changelog.md).
