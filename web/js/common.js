@@ -43,6 +43,15 @@ function clearChildren(el) {
   while (el.firstChild) el.removeChild(el.firstChild);
 }
 
+/** Switch on the buttons and fields of a page. They start off in the HTML, because
+ *  a click before the code has loaded would do nothing. Call it once they all work. */
+function controlsReady() {
+  document.querySelectorAll("[data-wait]").forEach((control) => {
+    control.disabled = false;
+    control.removeAttribute("data-wait");
+  });
+}
+
 /**
  * Render a banner inside a container, replacing its content.
  * Inputs: container - element to render into; message - text to show;

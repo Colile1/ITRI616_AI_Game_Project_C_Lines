@@ -55,4 +55,5 @@ byId("show").addEventListener("click", () => {
   const exercise = EXERCISES[step];
   show(positionOf(exercise).grid, { text: "Play the marked cell.", hint: answers(exercise) });
 });
+controlsReady();
 open(0);

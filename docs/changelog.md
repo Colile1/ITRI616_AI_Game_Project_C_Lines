@@ -2,6 +2,13 @@
 
 What changed, why, how and how it was checked. Newest first. Entries are added and not rewritten. Plans are in [plans](plans/README.md).
 
+## 1 January 2027: buttons wait until the page works
+
+- **Why:** the first automatic visit to the live site pressed "Show the move" on the daily puzzle before the page's code had arrived, and nothing happened. A person on a slow connection would see the same. Tests on a computer's own files were too fast to notice.
+- **What:** buttons and fields start switched off on every page, and the page switches them on when they all work.
+- **How:** `controlsReady` in `web/js/common.js`.
+- **Checked:** one test refuses a button that is switched on too early. Another holds back the puzzle file and waits for the button.
+
 ## 1 January 2027: from prototype to product
 
 - **Why:** a stranger had to read the rules first, nobody had tried the site in Safari, and a school or company could not find out who makes it or what happens to data. Plan 007.

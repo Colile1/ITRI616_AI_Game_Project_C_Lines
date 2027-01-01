@@ -109,6 +109,7 @@ async function main() {
   byId("previous").addEventListener("click", () => open(number - 1));
   byId("next").addEventListener("click", () => open(number + 1));
   window.addEventListener("hashchange", () => open(numberFromLink(window.location.hash, today)));
+  controlsReady();
   open(numberFromLink(window.location.hash, today));
 }
 

@@ -55,7 +55,7 @@
           <p class="hint">New here? Four short exercises show you how to play. They take about a minute.</p>
           <div class="button-row">
             <a class="btn-primary" href="learn.html">Learn by playing</a>
-            <button class="btn-secondary" type="button" id="no-welcome">No thanks</button>
+            <button class="btn-secondary" type="button" id="no-welcome" disabled data-wait>No thanks</button>
           </div>
         </div>
         <div id="page-banner"></div>
@@ -68,42 +68,42 @@
           <div id="board" class="board" role="grid" aria-label="Game board"></div>
           <div class="play-side">
             <div class="button-row" id="replay-controls" hidden>
-              <button class="btn-secondary" type="button" id="step-first">First</button>
-              <button class="btn-secondary" type="button" id="step-back">Back</button>
-              <button class="btn-secondary" type="button" id="step-next">Next</button>
-              <button class="btn-secondary" type="button" id="step-last">Last</button>
-              <button class="btn-primary" type="button" id="play-from-here">Play from here</button>
-              <button class="btn-secondary" type="button" id="replay-new">New game</button>
+              <button class="btn-secondary" type="button" id="step-first" disabled data-wait>First</button>
+              <button class="btn-secondary" type="button" id="step-back" disabled data-wait>Back</button>
+              <button class="btn-secondary" type="button" id="step-next" disabled data-wait>Next</button>
+              <button class="btn-secondary" type="button" id="step-last" disabled data-wait>Last</button>
+              <button class="btn-primary" type="button" id="play-from-here" disabled data-wait>Play from here</button>
+              <button class="btn-secondary" type="button" id="replay-new" disabled data-wait>New game</button>
             </div>
             <div class="friend-block" id="friend-block" hidden>
               <p class="hint" id="friend-text"></p>
-              <button class="btn-primary" type="button" id="send">Send to your friend</button>
+              <button class="btn-primary" type="button" id="send" disabled data-wait>Send to your friend</button>
             </div>
             <div class="button-row" id="game-controls">
-              <button class="btn-primary" type="button" id="new-game">New game</button>
-              <button class="btn-secondary" type="button" id="undo">Undo</button>
-              <button class="btn-secondary" type="button" id="hint">Hint</button>
-              <button class="btn-secondary" type="button" id="review-game" hidden>Review this game</button>
-              <button class="btn-secondary" type="button" id="change-opponent" hidden>Change opponent</button>
+              <button class="btn-primary" type="button" id="new-game" disabled data-wait>New game</button>
+              <button class="btn-secondary" type="button" id="undo" disabled data-wait>Undo</button>
+              <button class="btn-secondary" type="button" id="hint" disabled data-wait>Hint</button>
+              <button class="btn-secondary" type="button" id="review-game" hidden disabled data-wait>Review this game</button>
+              <button class="btn-secondary" type="button" id="change-opponent" hidden disabled data-wait>Change opponent</button>
             </div>
             <div class="friend-block" id="aside" hidden>
               <p class="hint" id="aside-text"></p>
-              <button class="btn-secondary" type="button" id="bring-back">Bring it back</button>
+              <button class="btn-secondary" type="button" id="bring-back" disabled data-wait>Bring it back</button>
             </div>
             <div class="friend-block" id="review" role="region" aria-label="Game review" hidden></div>
             <div id="setup">
               <div class="setup shared-settings">
-                <div class="field-group"><label for="mode">Game</label><select id="mode"></select></div>
-                <div class="field-group"><label for="opponent">Opponent</label><select id="opponent"></select></div>
+                <div class="field-group"><label for="mode">Game</label><select id="mode" disabled data-wait></select></div>
+                <div class="field-group"><label for="opponent">Opponent</label><select id="opponent" disabled data-wait></select></div>
                 <div class="field-group"><label for="side">Who starts</label>
-                  <select id="side"><option value="1">You start</option><option value="2">The other side starts</option></select></div>
+                  <select id="side" disabled data-wait><option value="1">You start</option><option value="2">The other side starts</option></select></div>
               </div>
               <p class="hint" id="opponent-note"></p>
             </div>
             <details class="explainer" id="tools"><summary>Helpers and moves</summary><div class="tools">
               <div class="checkbox-group">
-                <label class="checkbox-item"><input type="checkbox" id="show-values"> Show what the network sees</label>
-                <label class="checkbox-item"><input type="checkbox" id="show-threats"> Show four-in-a-row threats</label>
+                <label class="checkbox-item"><input type="checkbox" id="show-values" disabled data-wait> Show what the network sees</label>
+                <label class="checkbox-item"><input type="checkbox" id="show-threats" disabled data-wait> Show four-in-a-row threats</label>
               </div>
               <p class="hint" id="overlay-note" hidden></p>
               <div id="meter-block" hidden>
@@ -111,10 +111,10 @@
                 <div class="meter" aria-hidden="true"><span id="meter-fill"></span></div>
               </div>
               <p class="log-view move-list" id="move-list" aria-label="Moves so far"></p>
-              <div class="button-row"><button class="btn-secondary" type="button" id="share">Copy game link</button></div>
+              <div class="button-row"><button class="btn-secondary" type="button" id="share" disabled data-wait>Copy game link</button></div>
             </div></details>
             <p class="hint" id="record"></p>
-            <div class="button-row"><button class="btn-secondary" type="button" id="install" hidden>Install to play offline</button></div>
+            <div class="button-row"><button class="btn-secondary" type="button" id="install" hidden disabled data-wait>Install to play offline</button></div>
           </div>
         </div>
       </section>
