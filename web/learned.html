@@ -54,10 +54,10 @@
       </section>
       <section class="card">
         <h2 class="card-title">What runs in your browser</h2>
-        <p class="prose">The board becomes ten 8 x 8 grids: your pieces, the other side's pieces, empty cells, lines of three, open fours, and cells that win or must be blocked. A small residual network turns those into one number per cell, and the AI plays the highest legal one.</p>
+        <p class="prose">The board becomes ten 8 x 8 grids: your pieces, the other side's pieces, empty cells, lines of three, open fours, and cells that win or must be blocked. The newest points network gets two more: what each cell is worth to either side. A small residual network turns those into one number per cell, and the AI plays the highest legal one.</p>
         <details class="explainer"><summary>Technical detail</summary><div class="explainer-body">
           <p>Double deep Q-learning with three-step returns, Huber loss, a target network, a pool of past selves as opponents, and eight-way symmetry augmentation. The network has a convolution stem, four residual blocks of 64 channels and two fully connected layers. It was trained in PyTorch on a laptop CPU.</p>
-          <p>For the browser, batch normalisation is folded into the convolutions and weights are stored as 8-bit integers with one scale per output channel. The forward pass is written in plain JavaScript with no machine learning library, and runs in a background thread. Automated tests check that the rules, the ten input grids and the network output match the Python project.</p>
+          <p>For the browser, batch normalisation is folded into the convolutions and weights are stored as 8-bit integers with one scale per output channel. The forward pass is written in plain JavaScript with no machine learning library, and runs in a background thread. Automated tests check that the rules, the input grids and the network output match the Python project.</p>
         </div></details>
         <h3 class="card-title">Known limits</h3>
         <ul class="plain-list" id="limits"></ul>

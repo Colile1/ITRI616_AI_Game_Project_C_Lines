@@ -3,7 +3,7 @@
   "points_full": {
    "label": "Points game",
    "summary": "Take turns placing a piece on any empty cell. Lines of three or more score, longer lines score far more, and the higher total wins when the board is full.",
-   "analyst": "run_pts_002-gen_010",
+   "analyst": "run_pts_006-best",
    "hint": {
     "kind": "planner",
     "search": {
@@ -11,7 +11,7 @@
      "width": 6
     }
    },
-   "curve": "Both lines climb early, but do not take the second one at face value: in this mode the line builder used in training had a fault that made it easy to beat. Against a repaired version, the same network wins about a quarter of its games, as the table above shows."
+   "curve": "This is the newest network, the Scholar. It soon learns to beat random play and then the line builder, but its wins against the score counter stay near zero. The Scholar is the version from game 1,750, the best one against the score counter. Later versions did better only against the line builder."
   },
   "first_to_four": {
    "label": "First to four",
@@ -45,9 +45,19 @@
    "games": 10000
   },
   {
+   "id": "points-6",
+   "name": "Scholar",
+   "label": "Level 3: Scholar",
+   "mode": "points_full",
+   "note": "A newer neural network that practised against the Calculator. Builds lines far better than the Strategist, but is still no match for careful counting.",
+   "kind": "network",
+   "model": "run_pts_006-best",
+   "games": 1750
+  },
+  {
    "id": "points-3",
    "name": "Calculator",
-   "label": "Level 3: Calculator",
+   "label": "Level 4: Calculator",
    "mode": "points_full",
    "note": "No neural network. Counts what each cell is worth to both sides and takes the richest one.",
    "kind": "greedy"
@@ -55,7 +65,7 @@
   {
    "id": "points-4",
    "name": "Partnership",
-   "label": "Level 4: Partnership",
+   "label": "Level 5: Partnership",
    "mode": "points_full",
    "note": "The Calculator finds the richest cells and the neural network chooses between them.",
    "kind": "network",
@@ -66,7 +76,7 @@
   {
    "id": "points-5",
    "name": "Planner",
-   "label": "Level 5: Planner",
+   "label": "Level 6: Planner",
    "mode": "points_full",
    "note": "No neural network. Looks six moves ahead and prefers the centre. The hardest opponent in this mode.",
    "kind": "planner",
@@ -159,7 +169,7 @@
  "facts": [
   {
    "value": "10,000",
-   "label": "practice games behind the best points network"
+   "label": "practice games played by the newest points network"
   },
   {
    "value": "60",
@@ -174,9 +184,11 @@
    "label": "servers"
   }
  ],
- "verdict": "The networks learned real skill from nothing, but on their own they lose to simple calculation. The strongest opponents here calculate.",
+ "verdict": "The networks learned real skill by playing, but on their own they lose to simple calculation. The strongest opponents here calculate.",
  "limits": [
-  "The networks alone are beatable. Someone who counts points carefully should beat levels 1 and 2.",
+  "The networks alone are beatable. Someone who counts points carefully should beat levels 1 to 3.",
+  "The Scholar was trained again from the start, after faults in the first training were found. It wins 70% of its games against the line builder, where the Strategist wins 27%, but only 1% against the score counter. Retraining did not fix that weakness.",
+  "The Scholar is shown how many points every cell is worth. It learned how to use that information, not how to count.",
   "The Partnership is much stronger than either half, but a one-line rule, prefer the centre, breaks ties about as well as the network does. The network rediscovered that idea; it did not go beyond it.",
   "In first to four, whoever starts has a large advantage.",
   "The network's opinion of a position is a learned guess, not a probability of winning."

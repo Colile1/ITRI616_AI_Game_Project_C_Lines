@@ -5,7 +5,7 @@
 import { CELLS, EMPTY, emptyCells } from "../engine/board.js";
 import { encode } from "./encoding.js";
 import { greedyPoints, lineBuilder, pickOne, richestCells, urgentCell } from "./greedy.js";
-import { forward } from "./network.js";
+import { forward, inputPlanes } from "./network.js";
 import { planPoints } from "./planner.js";
 import { searchMove } from "./search.js";
 
@@ -14,7 +14,7 @@ const OPENING_CHOICES = 3; // among this many of its favourites
 
 /** Value of every empty cell, best first. Output: array of {cell, value}. */
 export function rankMoves(position, model) {
-  const values = forward(model, encode(position));
+  const values = forward(model, encode(position, inputPlanes(model)));
   return emptyCells(position.grid)
     .map((cell) => ({ cell, value: values[cell] }))
     .sort((a, b) => b.value - a.value);

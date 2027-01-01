@@ -2,6 +2,16 @@
 
 What changed, why, how and how it was checked. Newest first. Entries are added and not rewritten. Plans are in [plans](plans/README.md).
 
+## 1 January 2027: the retrained network plays, and did not fix the weakness
+
+- **Why:** the old points network won nothing against a player that counts points. Plan 002 asked whether training without the known faults would change that. Steps 7 and 8.
+- **Result:** in the website's tournament the new network wins 70% against the line builder (the old one 27%) and 1% against the score counter (the old one 0%). The limits written before the run call this "did not fix it".
+- **What:** the new network is an opponent, the Scholar, at level 3. The Calculator, Partnership and Planner moved up one level. Records and links from before still work. "Show what the network sees" in the points game now uses the Scholar, except against an opponent with its own network. The learning page shows the new run, with its flat line against the score counter.
+- **How:** the browser reads networks with 10 or 12 input layers (`web/js/ai/encoding.js`). `.github/workflows/export.yml` turns a finished training run into the files the website needs, so 80 MB need not be downloaded.
+- **Fair choice:** the published version is the one the run itself judged best, at game 1,750. It was not picked by its tournament score.
+- **Checked:** 60 positions for each kind of network give the same inputs and outputs in Python and JavaScript. The old networks are unchanged.
+- **Limits:** one run with one seed. The small website version picks the same move as the original in 91% of positions, less than the older networks (96.5% to 100%).
+
 ## 1 January 2027: names no longer break in the score box
 
 - **Why:** on the live site, "Apprentice" was split over two lines at some window widths.
