@@ -12,25 +12,27 @@ const web = new URL("../../web/", import.meta.url);
 const BASE = "https://example.test/game/";
 const NOT_SAVED = ["404.html", "sw.js", "images/preview.png", "sitemap.xml"]; // not needed to play
 
-/** Load sw.js with a stand-in network and cache. */
-function loadWorker(network) {
-  const saved = new Map();
+/** Load sw.js with a stand-in network and caches. Inputs: network; release; stores - caches left by an earlier release. */
+function loadWorker(network, release = "dev", stores = new Map()) {
   const deleted = [];
   const key = (request) => new URL(request.url ?? request, BASE).href;
-  const cache = {
-    put: async (request, response) => { saved.set(key(request), response); },
-    match: async (request) => saved.get(key(request))?.clone(),
-    add: async (path) => { saved.set(key(path), await network(key(path))); },
-    addAll: async (paths) => { for (const path of paths) await cache.add(path); },
+  const open = (name) => {
+    if (!stores.has(name)) stores.set(name, new Map());
+    const saved = stores.get(name);
+    return {
+      put: async (request, response) => { saved.set(key(request), response); },
+      match: async (request) => saved.get(key(request))?.clone(),
+      add: async (path) => { saved.set(key(path), await network(key(path))); },
+    };
   };
   const handlers = {};
   const context = vm.createContext({
-    URL, setTimeout: (fn, ms, value) => setTimeout(fn, 5, value),
+    URL, Response, setTimeout: (fn, ms, value) => setTimeout(fn, 5, value),
     Request: class { constructor(path) { this.url = key(path); } },
-    fetch: (request) => network(key(request)),
+    fetch: (request) => network(key(request).split("?")[0]),
     caches: {
-      open: async () => cache, match: cache.match,
-      keys: async () => ["c-lines-v0", "c-lines-v1", "pipeline-lab-v1"],
+      open: async (name) => open(name), match: async (request, { cacheName }) => open(cacheName).match(request),
+      keys: async () => ["c-lines-v1", "c-lines-old", "c-lines-networks", `c-lines-${release}`, "pipeline-lab-v1"],
       delete: async (name) => deleted.push(name),
     },
     self: {
@@ -38,7 +40,9 @@ function loadWorker(network) {
       addEventListener: (name, handler) => { handlers[name] = handler; },
     },
   });
-  vm.runInContext(readFileSync(new URL("sw.js", web), "utf8"), context);
+  const code = readFileSync(new URL("sw.js", web), "utf8");
+  assert.match(code, /const RELEASE = "dev";/, "publishing looks for these words");
+  vm.runInContext(code.replace('RELEASE = "dev"', `RELEASE = "${release}"`), context);
   const send = async (name, details = {}) => {
     let result;
     const keep = (promise) => { result = promise; };
@@ -46,7 +50,8 @@ function loadWorker(network) {
     return result;
   };
   const get = (path, method = "GET") => send("fetch", { request: { url: new URL(path, BASE).href, method } });
-  return { saved, deleted, send, get };
+  const saved = (name = `c-lines-${release}`) => stores.get(name) ?? new Map();
+  return { stores, saved, deleted, send, get };
 }
 
 const siteFile = async (url) => {
@@ -63,10 +68,10 @@ test("every file the game uses is saved on the first visit", async () => {
     .map((entry) => `${entry.parentPath}/${entry.name}`.replaceAll("\\", "/").split("/web/").at(-1).replace(/^\/+/, ""))
     .filter((file) => !file.startsWith("models/") && !NOT_SAVED.includes(file));
   assert.ok(files.length > 25);
-  assert.deepEqual(files.filter((file) => !saved.has(BASE + file)), []);
+  assert.deepEqual(files.filter((file) => !saved().has(BASE + file)), []);
 });
 
-test("a visitor with a connection gets the newest page, and it is saved", async () => {
+test("while developing, the newest page is served and saved", async () => {
   let version = "old";
   const { get } = loadWorker(async () => {
     if (version === "gone") return offline();
@@ -77,6 +82,25 @@ test("a visitor with a connection gets the newest page, and it is saved", async 
   assert.equal(await (await get("index.html")).text(), "new");
   version = "gone";
   assert.equal(await (await get("index.html")).text(), "new");
+});
+
+test("a visitor never gets a mix of two releases", async () => {
+  let online = "first";
+  const network = async () => new Response(online);
+  const first = loadWorker(network, "a");
+  await first.send("install");
+  online = "second";
+  const read = async (worker, path) => (await worker.get(path)).text();
+  assert.deepEqual([await read(first, "index.html"), await read(first, "js/play.js")], ["first", "first"]);
+  const second = loadWorker(network, "b", first.stores);
+  await second.send("install");
+  assert.deepEqual([await read(second, "index.html"), await read(second, "js/play.js")], ["second", "second"]);
+  assert.equal(await read(first, "index.html"), "first", "the old release stays whole until it is replaced");
+});
+
+test("half a release is refused", async () => {
+  const { send } = loadWorker(async (url) => new Response("", { status: url.endsWith("play.js") ? 503 : 200 }), "a");
+  await assert.rejects(send("install"), /play\.js: 503/);
 });
 
 test("a stalled connection falls back to the saved copy", async () => {
@@ -98,16 +122,16 @@ test("a network is downloaded once", async () => {
 test("failed answers are not saved, and other sites are left alone", async () => {
   const { saved, deleted, send, get } = loadWorker(async () => new Response("no", { status: 500 }));
   assert.equal((await get("index.html")).status, 500);
-  assert.equal(saved.size, 0);
+  assert.equal(saved().size, 0);
   assert.equal(await get("https://elsewhere.test/x.js"), undefined);
   assert.equal(await get("index.html", "POST"), undefined);
   await send("activate");
-  assert.deepEqual(deleted, ["c-lines-v0"]);
+  assert.deepEqual(deleted, ["c-lines-v1", "c-lines-old"]);
 });
 
 test("installing saves every opponent's network", async () => {
   const { saved, send } = loadWorker(siteFile);
   await send("message", { data: "save-networks" });
   const expected = readdirSync(new URL("models/", web)).map((name) => `${BASE}models/${name}`);
-  assert.deepEqual([...saved.keys()].filter((url) => url.endsWith(".bin")).sort(), expected.sort());
+  assert.deepEqual([...saved("c-lines-networks").keys()].sort(), expected.sort());
 });

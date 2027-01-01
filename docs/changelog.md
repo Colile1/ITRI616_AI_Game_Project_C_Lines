@@ -2,6 +2,15 @@
 
 What changed, why, how and how it was checked. Newest first. Entries are added and not rewritten. Plans are in [plans](plans/README.md).
 
+## 1 January 2027: from one game to the next
+
+- **Why:** playing as a newcomer showed that the board did not fit on a laptop screen, a points game never said how long it would last, and a win led nowhere. Also, just after a release a browser could combine a new page with older code. Plan 008.
+- **What:** the whole board fits at 1366 x 768. The number of empty cells is below the scores. The result includes the score, and a win offers the next opponent who is not beaten yet.
+- **Releases:** the offline copy is now saved and used one whole release at a time. Pages open from the device, and the opponents' networks are kept between releases.
+- **How:** `web/js/ui/ladder.js`, `web/js/ui/panel.js` and `web/sw.js`. Publishing writes the commit into `web/sw.js`.
+- **Checked:** tests for each point, including two releases side by side and a release with a file missing.
+- **Limits:** a returning visitor sees a new release one page later than before.
+
 ## 1 January 2027: buttons wait until the page works
 
 - **Why:** the first automatic visit to the live site pressed "Show the move" on the daily puzzle before the page's code had arrived, and nothing happened. A person on a slow connection would see the same. Tests on a computer's own files were too fast to notice.

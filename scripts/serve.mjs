@@ -3,11 +3,13 @@
 // Author: Colile
 //
 // Usage: node scripts/serve.mjs [PORT]
+//        RELEASE=name makes the offline copy behave as it does when published.
 
-import { createReadStream, statSync } from "node:fs";
+import { createReadStream, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { Readable } from "node:stream";
 import { createGzip } from "node:zlib";
 
 const ROOT = normalize(fileURLToPath(new URL("../web", import.meta.url)));
@@ -31,6 +33,12 @@ function fileFor(url) {
   return found.isDirectory() ? fileFor(`${new URL(url, "http://localhost").pathname.replace(/\/$/, "")}/index.html`) : path;
 }
 
+/** The contents of a file, with the release written into sw.js as publishing does. */
+function contentsOf(file) {
+  if (!process.env.RELEASE || file !== join(ROOT, "sw.js")) return createReadStream(file);
+  return Readable.from([readFileSync(file, "utf8").replace('RELEASE = "dev"', `RELEASE = "${process.env.RELEASE}"`)]);
+}
+
 const port = Number(process.argv[2] ?? 8000);
 createServer((request, response) => {
   const file = fileFor(request.url);
@@ -39,6 +47,6 @@ createServer((request, response) => {
   // Text is sent compressed, as GitHub does, so that speed tests are fair.
   const packed = /gzip/.test(request.headers["accept-encoding"] ?? "") && /text|json|xml/.test(type);
   response.writeHead(file ? 200 : 404, { "Content-Type": type, "Cache-Control": "no-cache", ...(packed ? { "Content-Encoding": "gzip" } : {}) });
-  const body = createReadStream(sent);
+  const body = contentsOf(sent);
   (packed ? body.pipe(createGzip()) : body).pipe(response);
 }).listen(port, "127.0.0.1", () => console.log(`C_lines is at http://localhost:${port}`));
