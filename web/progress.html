@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your C_lines progress</title>
+  <meta name="description" content="Your results, puzzle days and how to move them to another device. Kept on your own device.">
+  <meta property="og:title" content="Your C_lines progress">
+  <meta property="og:description" content="Your results, puzzle days and how to move them to another device. Kept on your own device.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://colile1.github.io/c-lines/progress.html">
+  <meta property="og:image" content="https://colile1.github.io/c-lines/images/preview.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Ccircle cx='10' cy='16' r='7' fill='%231a73e8'/%3E%3Ccircle cx='23' cy='16' r='5' fill='none' stroke='%23202124' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="images/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1a73e8">
+  <script src="js/look-boot.js"></script>
+  <link rel="stylesheet" href="css/looks.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <header class="app-bar">
+    <a class="app-name" href="index.html">C_lines</a>
+    <span class="breadcrumb">Your progress</span>
+  </header>
+  <div class="shell">
+    <nav class="nav-rail" aria-label="Pages">
+      <ul>
+        <li><a href="index.html">Play</a></li>
+        <li><a href="puzzle.html">Daily puzzle</a></li>
+        <li><a href="progress.html" class="active" aria-current="page">Your progress</a></li>
+        <li><a href="learned.html">How the AI learned</a></li>
+        <li><a href="rules.html">Rules</a></li>
+        <li><a href="https://github.com/Colile1/c-lines">Source code</a></li>
+      </ul>
+    </nav>
+    <main class="content">
+      <section class="card" id="arrival" aria-labelledby="arrival-title" hidden>
+        <h2 class="card-title" id="arrival-title">Progress from another device</h2>
+        <p class="prose" id="arrival-text"></p>
+        <p class="hint">Nothing on this device gets less. For each opponent the longer record is kept, so nothing is counted twice.</p>
+        <div class="button-row">
+          <button class="btn-primary" type="button" id="add">Add it to this device</button>
+          <button class="btn-secondary" type="button" id="not-now">Not now</button>
+        </div>
+      </section>
+      <section class="card">
+        <h1 class="card-title">Your progress</h1>
+        <div id="page-banner" role="status"></div>
+        <noscript><div class="banner banner-error">This page needs JavaScript. Please turn it on and reload.</div></noscript>
+        <div class="stat-strip" id="stats"></div>
+        <p class="prose" id="empty" hidden>Nothing here yet. Finish a game or solve a puzzle, and it appears on this page.</p>
+      </section>
+      <section class="card">
+        <h2 class="card-title">Opponents</h2>
+        <div id="opponents"></div>
+      </section>
+      <section class="card">
+        <h2 class="card-title">Daily puzzles</h2>
+        <p class="hint">The last four weeks. Choose a day to open its puzzle.</p>
+        <ol class="days" id="days"></ol>
+      </section>
+      <section class="card">
+        <h2 class="card-title">Move my progress to another device</h2>
+        <p class="prose">Your progress is kept in this browser only. Make a private link and open it on your other device. It copies once, so make a new one when you want to copy again.</p>
+        <div class="button-row"><button class="btn-primary" type="button" id="make-link">Make a link</button></div>
+        <div id="link-block" hidden>
+          <p class="hint" id="qr-words"></p>
+          <svg class="qr" id="qr" role="img" aria-label="QR code with your progress link"><rect width="100%" height="100%" fill="#fff"/><path id="qr-path" fill="#000"/></svg>
+          <div class="field-group grow"><label for="link-text">Your private link</label><input id="link-text" type="text" readonly></div>
+          <p class="hint">Anyone with this link can copy your results. It does not contain your name.</p>
+          <div class="button-row"><button class="btn-secondary" type="button" id="send">Copy or send the link</button></div>
+        </div>
+        <form id="paste-form">
+          <div class="field-group grow"><label for="paste">Have a link from another device? Paste it here</label><input id="paste" type="text" autocomplete="off" required></div>
+          <div class="button-row"><button class="btn-secondary" type="submit">Open it</button></div>
+        </form>
+        <p class="hint">On an iPhone or iPad, the installed game and Safari keep separate progress. Paste the link inside the installed game.</p>
+      </section>
+      <section class="card">
+        <h2 class="card-title">Delete my data</h2>
+        <p class="prose">This removes your results, puzzles, unfinished games and look from this device. It cannot be undone.</p>
+        <div class="button-row"><button class="btn-secondary" type="button" id="delete">Delete everything</button></div>
+        <dialog class="ask-dialog" id="delete-dialog" aria-labelledby="delete-title">
+          <form method="dialog">
+            <h2 class="card-title" id="delete-title">Delete everything on this device?</h2>
+            <p>Your results and puzzle days cannot be brought back, unless you copied them to another device.</p>
+            <div class="button-row">
+              <button class="btn-secondary" value="keep" autofocus>Keep my data</button>
+              <button class="btn-primary" value="delete">Delete everything</button>
+            </div>
+          </form>
+        </dialog>
+      </section>
+      <footer class="site-footer">The AI runs on your device: no account, no tracking, nothing is uploaded. © 2026 Colile Sibanda, all rights reserved. Also by Colile: <a href="https://colile1.github.io/pipeline-lab/">Pipeline Lab</a>. <a href="https://github.com/Colile1">All projects</a>.</footer>
+    </main>
+  </div>
+  <script src="js/common.js"></script>
+  <script type="module" src="js/progress-page.js"></script>
+  <script type="module" src="js/ui/look-panel.js"></script>
+</body>
+</html>
