@@ -6,6 +6,7 @@ import { cellName } from "./engine/board.js";
 import { decidingLine } from "./engine/rules.js";
 import { BoardView } from "./ui/board-view.js";
 import { Puzzle, numberFromLink, puzzleDate, resultText, shareText, streak, todaysNumber } from "./ui/puzzle.js";
+import { playSound } from "./ui/sound.js";
 import { loadPuzzles, openStore, savePuzzle } from "./ui/storage.js";
 
 const SHAPES = ["", "solid disc", "ring"];
@@ -70,6 +71,7 @@ function choose(cell) {
   } else {
     message = `Good. They answered with ${cellName(puzzle.position.moves.at(-1))}.`;
   }
+  playSound(puzzle.solved ? "won" : "move");
   draw();
 }
 

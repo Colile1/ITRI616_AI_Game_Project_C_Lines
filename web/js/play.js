@@ -12,7 +12,8 @@ import { setUpInstall } from "./ui/install.js";
 import { drawPlayers, moveListText, opinion, playerNames, recordText, statusText } from "./ui/panel.js";
 import { drawReview } from "./ui/review-list.js";
 import { decodeGame, encodeGame } from "./ui/share.js";
-import { addResult, loadAside, loadGame, loadRecord, loadSetup, openStore, saveAside, saveGame, saveSetup } from "./ui/storage.js";
+import { playSound } from "./ui/sound.js";
+import { addResult, loadAside, loadGame, loadRecord, loadSetup, openStore, saveAside, saveGame, saveSeen, saveSetup } from "./ui/storage.js";
 
 const MIN_THINK_MS = 350; // a reply faster than this is easy to miss
 const TWO_PLAYERS = "two-players";
@@ -165,13 +166,22 @@ function rememberGame() {
 }
 
 function makeMove(cell) {
+  if (!byId("welcome").hidden) closeWelcome(); // playing is an answer too
   game.place(cell);
   game.sent = false;
   if (game.humanResult && !game.isFriend && !game.recorded) {
     game.recorded = true; // undoing the end and replaying it does not count twice
     addResult(store, game.opponentId, game.humanResult);
   }
+  const ended = game.result.over ? game.humanResult ?? (game.result.winner ? "won" : "drew") : null;
+  playSound(ended ?? (game.gains.some((gain) => gain.cell === cell) ? "score" : "move"));
   advance();
+}
+
+/** The welcome is on the page from the start; css/game.css hides it from anyone look-boot.js has seen before. */
+function closeWelcome() {
+  saveSeen(store);
+  byId("welcome").hidden = true;
 }
 
 /** Close the review when the visitor moves on to another game. */
@@ -388,6 +398,7 @@ async function main() {
   byId("side").value = saved.side === "2" ? "2" : String(PLAYER_1);
   bindControls();
   byId("tools").open = window.matchMedia("(min-width: 961px)").matches; // on a phone they would push the page down
+  byId("no-welcome").addEventListener("click", closeWelcome);
   if (openSharedGame()) return;
   const problem = byId("page-banner").textContent;
   if (!resumeGame()) startGame();

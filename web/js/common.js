@@ -136,3 +136,10 @@ document.addEventListener("DOMContentLoaded", () => {
     toggle.addEventListener("click", () => rail.classList.toggle("collapsed"));
   }
 });
+
+/** On a phone the menu scrolls sideways; start with the open page in view.
+ *  Waits for the first frame, because measuring earlier forces an extra layout. */
+window.requestAnimationFrame(() => {
+  const active = document.querySelector(".nav-rail .active");
+  if (active) active.closest("ul").scrollLeft = active.offsetLeft - 24;
+});

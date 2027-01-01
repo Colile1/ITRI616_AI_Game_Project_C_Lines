@@ -17,7 +17,9 @@ async function saveNetworks() {
 export function setUpInstall(button) {
   if (!("serviceWorker" in navigator)) return;
   // Without it the game still works online, so a refusal needs no message.
-  navigator.serviceWorker.register("sw.js").then(() => { if (isInstalled()) return saveNetworks(); }).catch(() => {});
+  // Saving the files waits until the page is ready, so that it does not slow down the start.
+  const save = () => navigator.serviceWorker.register("sw.js").then(() => { if (isInstalled()) return saveNetworks(); }).catch(() => {});
+  if (document.readyState === "complete") save(); else window.addEventListener("load", save, { once: true });
 
   let offer = null;
   window.addEventListener("beforeinstallprompt", (event) => {

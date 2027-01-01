@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Daily puzzle - C_lines</title>
   <meta name="description" content="Find the move that forces four in a row. A new two-minute puzzle every day, free and without an account.">
@@ -10,6 +11,10 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://colile1.github.io/c-lines/puzzle.html">
   <meta property="og:image" content="https://colile1.github.io/c-lines/images/preview.png">
+  <meta property="og:site_name" content="C_lines">
+  <meta property="og:image:alt" content="A C_lines board with lines of blue discs and black rings">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://colile1.github.io/c-lines/puzzle.html">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Ccircle cx='10' cy='16' r='7' fill='%231a73e8'/%3E%3Ccircle cx='23' cy='16' r='5' fill='none' stroke='%23202124' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="images/icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -28,11 +33,12 @@
     <nav class="nav-rail" aria-label="Pages">
       <ul>
         <li><a href="index.html">Play</a></li>
+        <li><a href="learn.html">Learn to play</a></li>
         <li><a href="puzzle.html" class="active" aria-current="page">Daily puzzle</a></li>
         <li><a href="progress.html">Your progress</a></li>
         <li><a href="learned.html">How the AI learned</a></li>
         <li><a href="rules.html">Rules</a></li>
-        <li><a href="https://github.com/Colile1/c-lines">Source code</a></li>
+        <li><a href="about.html">About</a></li>
       </ul>
     </nav>
     <main class="content">
@@ -46,7 +52,7 @@
         <noscript><div class="banner banner-error">This puzzle needs JavaScript. Please turn it on and reload.</div></noscript>
         <div class="play-layout">
           <div class="play-head">
-            <p class="status-line" id="status" role="status" aria-live="polite">Loading the puzzle</p>
+            <p class="status-line two-lines" id="status" role="status" aria-live="polite">Loading the puzzle</p>
           </div>
           <div id="board" class="board" role="grid" aria-label="Puzzle board"></div>
           <div class="play-side">
@@ -64,7 +70,11 @@
           </div>
         </div>
       </section>
-      <footer class="site-footer">The AI runs on your device: no account, no tracking, nothing is uploaded. © 2026 Colile Sibanda, all rights reserved. Also by Colile: <a href="https://colile1.github.io/pipeline-lab/">Pipeline Lab</a>. <a href="https://github.com/Colile1">All projects</a>.</footer>
+      <footer class="site-footer">
+        <p>Everything runs on your device: no account, no tracking, nothing is uploaded.</p>
+        <p><a href="privacy.html">Privacy</a> <a href="about.html">About and contact</a> <a href="https://github.com/Colile1/c-lines">Source code</a> <a href="https://colile1.github.io/pipeline-lab/">Pipeline Lab, also by Colile</a></p>
+        <p>© 2026-2027 Colile Sibanda, all rights reserved.</p>
+      </footer>
     </main>
   </div>
   <script src="js/common.js"></script>

@@ -9,7 +9,9 @@ const PUZZLE_KEY = "c-lines.puzzles";
 const GAME_KEY = "c-lines.game";
 const ASIDE_KEY = "c-lines.aside";
 const LOOK_KEY = "c-lines.look"; // also read by look-boot.js
-const ALL_KEYS = [RECORD_KEY, SETUP_KEY, PUZZLE_KEY, GAME_KEY, ASIDE_KEY, LOOK_KEY];
+const SOUND_KEY = "c-lines.sound";
+const SEEN_KEY = "c-lines.seen";
+const ALL_KEYS = [RECORD_KEY, SETUP_KEY, PUZZLE_KEY, GAME_KEY, ASIDE_KEY, LOOK_KEY, SOUND_KEY, SEEN_KEY];
 
 /** Read a stored object. Output: the object, or {} when absent or unreadable. */
 function read(store, key) {
@@ -50,6 +52,11 @@ export const saveSetup = (store, setup) => write(store, SETUP_KEY, setup);
 /** The chosen look: {board, pieces, page}, not yet checked. */
 export const loadLook = (store) => read(store, LOOK_KEY);
 export const saveLook = (store, look) => write(store, LOOK_KEY, look);
+/** Whether sounds are on. They start off. */
+export const loadSound = (store) => read(store, SOUND_KEY).on === true;
+export const saveSound = (store, on) => write(store, SOUND_KEY, { on });
+/** Remember that the visitor has finished or closed the welcome. Read by look-boot.js. */
+export const saveSeen = (store) => write(store, SEEN_KEY, { welcome: true });
 export const loadRecord = (store) => read(store, RECORD_KEY);
 export const saveRecord = (store, record) => write(store, RECORD_KEY, record);
 

@@ -12,5 +12,6 @@ Each plan is a separate file and is kept after it is finished, so the thinking b
 | [004: Let the network guide a search](004-network-guides-a-search.md) | Does the network make the strongest player stronger? | January 2027 | Finished: the network does not help, but the test led to a better Planner |
 | [005: Move my progress](005-move-my-progress.md) | Take results to another device without an account | January 2027 | Built. Next: try the QR code with a real phone |
 | [006: Optional accounts](006-optional-accounts.md) | How accounts would be built | January 2027 | Ready, not started. Waits for the signs listed in the plan |
+| [007: From prototype to product](007-prototype-to-product.md) | Lesson, trust, every browser, daily watch | January 2027 | Built. Next: the owner's list in the plan |
 
 What was actually changed, when and why is in the [change log](../changelog.md).

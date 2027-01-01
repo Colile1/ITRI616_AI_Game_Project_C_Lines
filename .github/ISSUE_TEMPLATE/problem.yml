@@ -1,0 +1,25 @@
+name: Something does not work
+description: Tell what went wrong. Three short answers are enough.
+title: "Problem: "
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: If it was during a game, press "Copy game link" and paste the link here.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+  - type: input
+    id: device
+    attributes:
+      label: Which device and browser?
+      placeholder: For example, an iPhone with Safari
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Filled in when you come from the About page.

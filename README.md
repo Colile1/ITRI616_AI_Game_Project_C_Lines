@@ -21,6 +21,7 @@ The goal of this version is one link that anyone can open on a phone and play wi
 - Choose a look: wood, glass, marble, green, black and white and more, or mix your own board, pieces and page
 - Solve a [daily puzzle](https://colile1.github.io/c-lines/puzzle.html): one move forces the win, and only one
 - Play a friend on another device by sending a link back and forth
+- Learn the game in four short exercises, without reading the rules
 - See your results on one page and move them to another device with a link or QR code, without an account
 - Review a finished game: see the moves that cost you most, and replay from there
 - Ask for a hint, take back moves, and carry on an unfinished game later
@@ -78,6 +79,7 @@ Watch real people play, and train the first-to-four network against an opponent 
 ```bash
 npm start     # serves the site at http://localhost:8000 (needs Node 22)
 npm test      # needs Node 22, installs nothing
+npm install && npx playwright install && npm run test:browser   # every page in real browsers
 ```
 
 Training, the desktop app and the evaluation tools are covered in the [Python guide](docs/training.md).

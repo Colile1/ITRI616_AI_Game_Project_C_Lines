@@ -1,11 +1,12 @@
 // File: look-panel.js
-// Purpose: The Look button in the top bar and the panel it opens, on every page.
+// Purpose: The Look and sound button in the top bar and its panel, on every page.
 //          A choice shows at once and is remembered on this device.
 // Author: Colile
 
 import { SIZE } from "../engine/board.js";
 import { BOARDS, PAGES, PIECES, THEMES, cleanLook, themeOf } from "./looks.js";
-import { loadLook, openStore, saveLook } from "./storage.js";
+import { playSound } from "./sound.js";
+import { loadLook, loadSound, openStore, saveLook, saveSound } from "./storage.js";
 
 const SAMPLE = ["1..2", ".12.", "21.1"]; // pieces on the small sample boards
 const PARTS = [["board", "Board", BOARDS], ["pieces", "Pieces", PIECES], ["page", "Page", PAGES]];
@@ -53,16 +54,20 @@ function buildPanel() {
   const own = make("fieldset", {}, make("legend", { textContent: "Make your own" }),
     make("div", { className: "look-parts" }, ...PARTS.map(([part, label], n) =>
       make("div", { className: "field-group" }, make("label", { htmlFor: `look-${part}`, textContent: label }), selects[n]))));
-  const title = make("h2", { className: "card-title", id: "look-title", textContent: "Choose a look" });
+  const sound = make("input", { type: "checkbox", id: "sound" });
+  const sounds = make("fieldset", {}, make("legend", { textContent: "Sound" }),
+    make("label", { className: "checkbox-item" }, sound, "Play quiet sounds for moves and results"));
+  const title = make("h2", { className: "card-title", id: "look-title", textContent: "Look and sound" });
   const dialog = make("dialog", { className: "look-dialog" }, make("form", { method: "dialog" },
     make("div", { className: "card-head" }, title, make("button", { className: "btn-secondary", textContent: "Close" })),
-    themes, own, make("p", { className: "hint", textContent: "Saved on this device only. A friend who opens your game link sees their own look." })));
+    themes, own, sounds, make("p", { className: "hint", textContent: "Saved on this device only. A friend who opens your game link sees their own look." })));
   dialog.setAttribute("aria-labelledby", title.id);
 
   function show() {
     const theme = themeOf(look);
     themes.querySelectorAll("input").forEach((radio) => { radio.checked = radio.value === theme; });
     selects.forEach((select) => { select.value = look[select.name]; });
+    sound.checked = loadSound(store);
     colourBrowserBar();
   }
   function choose(next) {
@@ -77,17 +82,25 @@ function buildPanel() {
     choose({ board, pieces, page });
   });
   own.addEventListener("change", (event) => choose({ ...look, [event.target.name]: event.target.value }));
+  sound.addEventListener("change", () => { saveSound(store, sound.checked); playSound("score"); });
   dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
   const refresh = () => { look = cleanLook(loadLook(store)); show(); };
   window.addEventListener("storage", refresh);
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", colourBrowserBar);
   show();
   return dialog;
 }
 
-const dialog = buildPanel();
-const button = make("button", { type: "button", className: "btn-secondary look-button", textContent: "Look" });
+const button = make("button", { type: "button", className: "btn-secondary look-button", textContent: "Look and sound" });
 button.setAttribute("aria-haspopup", "dialog");
-button.addEventListener("click", () => dialog.showModal());
+let dialog = null;
+button.addEventListener("click", () => {
+  if (!dialog) { // built when first needed: eight sample boards would slow down every page
+    dialog = buildPanel();
+    document.body.append(dialog);
+  }
+  dialog.showModal();
+});
 document.querySelector(".app-bar").append(button);
-document.body.append(dialog);
+colourBrowserBar();
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", colourBrowserBar);
+window.addEventListener("storage", colourBrowserBar);

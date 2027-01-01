@@ -34,7 +34,6 @@ function drawStats(record, puzzles) {
     tile.append(make("div", "stat-value", value.toLocaleString("en")), make("div", "stat-label", label));
     return tile;
   }));
-  byId("empty").hidden = games + Object.keys(puzzles).length > 0;
 }
 
 /** Results against every opponent, and who to beat next. */
@@ -49,6 +48,7 @@ function drawOpponents(record) {
       return { Opponent: o.label, Status: won ? "Beaten" : o === next ? "Beat this one next" : won + lost + drew ? "Not beaten yet" : "Not played yet", Won: won, Lost: lost, Drawn: drew };
     });
     const table = make("div", "table-scroll", "");
+    Object.assign(table, { tabIndex: 0, role: "region", ariaLabel: `Results, ${label}` }); // so the keyboard can scroll it
     table.append(buildTable(rows));
     box.append(make("h3", "card-title", label), make("p", "hint", next ? `Next to beat: ${next.name}.` : "You have beaten every opponent in this game."), table);
   }
@@ -63,7 +63,7 @@ function drawDays(puzzles) {
     const words = !result ? "Open" : result.helped ? "With help" : result.onTime ? "Solved" : "Solved later";
     const day = make("a", `day${result && !result.helped ? " done" : ""}`, "");
     day.href = `puzzle.html#${number}`;
-    day.append(make("span", "day-date", puzzleDate(number, undefined, true)), make("span", "day-result", words));
+    day.append(make("span", "day-date", puzzleDate(number, true)), make("span", "day-result", words));
     const item = make("li", "", "");
     item.append(day);
     return item;
