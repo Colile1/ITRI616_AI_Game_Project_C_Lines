@@ -62,8 +62,8 @@ Tie goes to the final test. The network is poor at suggesting moves, but seems g
 | 1 | A script that plays two players from shared starting positions | A player against itself scores exactly 50% | Done |
 | 2 | The three versions and Wide, outside the website code | Every move is legal | Done |
 | 3 | First test | One version is chosen | Done: Tie |
-| 4 | Final test on new positions | The table above gives an answer | |
-| 5 | Act on it: a new opponent or a published finding | It is on the website | |
+| 4 | Final test on new positions | The table above gives an answer | Done: the network does not help |
+| 5 | Act on it: a new opponent or a published finding | It is on the website | Built: a better Planner, and the finding on the learning page |
 
 ## Left out
 
@@ -73,3 +73,23 @@ Tie goes to the final test. The network is poor at suggesting moves, but seems g
 | The unused tree search in `src/agents/mcts_agent.py` | It asks the network at every step, for the same reason |
 | First to four | Its network is much weaker, and its search player already wins every game against it |
 | More training | One question at a time |
+
+## Result
+
+400 games each, from starts 10000 to 10199. "Most central" and "by chance" are the Planner's search with that rule for ties.
+
+| Players | Result | 95% range |
+|---|---|---|
+| Tie against the Planner | 63.5% | 59.3% to 67.7% |
+| Tie against by chance | 79.3% | 75.6% to 82.9% |
+| Tie against most central | 51.0% | 47.1% to 54.9% |
+| Most central against the Planner | 67.5% | 63.5% to 71.5% |
+| By chance against the Planner | 34.5% | 30.3% to 38.7% |
+
+**The network does not help.** Tie beats the Planner, but so does a one-line rule, and the two are level against each other. By the limits above, no network opponent is added.
+
+**Why it looked good:** the Planner settled ties badly. It took the cell worth more points now, although the search had already counted those points. When there is a tie to settle, the network takes one of the most central cells 87% of the time (1,024 of 1,177 ties), against 43% by chance. Practice taught it mostly the same rule.
+
+**What changes instead:** the Planner now settles ties by the centre alone. It is stronger, needs no network file, and gives better hints.
+
+**What this does not show:** whether a network could help when asked at every step of a search, or whether a better network could. One network was tried, on starts with four random moves.

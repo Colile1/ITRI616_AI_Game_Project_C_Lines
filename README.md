@@ -54,6 +54,8 @@ The board becomes ten or twelve 8 x 8 grids, a small residual network gives ever
 
 **Say what a result means before seeing it.** After repairing the training I wrote down what each outcome would mean, then trained for 10,000 games. The new network wins 70% against the rule-based line builder, up from 27%, but 1% against a player that counts points. By the limits set beforehand, retraining did not fix the main weakness, and the site says so. [The plan and its result](docs/plans/002-retrain-points.md).
 
+**Compare with the simplest rule that could work.** Letting the network settle ties for the search opponent won 63.5% of 400 games, which looked like success. The one-line rule "take the most central cell" won 67.5%. The rule went in and the network stayed out. [The plan and its result](docs/plans/004-network-guides-a-search.md).
+
 **Prove the puzzles, do not trust them.** A generator keeps only positions with exactly one winning first move, and the tests prove all 366 again on every push. The [solver](web/js/ai/solver.js) behind it is itself compared with a slow brute-force check.
 
 **Let two people play without a server.** The whole game fits in a link, so friends pass links through any chat app. It is slower than live play, but it is free, private and needs no upkeep.
@@ -68,7 +70,7 @@ The board becomes ten or twelve 8 x 8 grids, a small residual network gives ever
 
 ## What I would build next
 
-Let the network guide a tree search. Retraining alone improved it, but not enough to beat simple counting. What is planned, and why each change was made, is in [plans](docs/plans/README.md) and the [change log](docs/changelog.md).
+Watch real people play, and train the first-to-four network against an opponent that looks ahead. What is planned, and why each change was made, is in [plans](docs/plans/README.md) and the [change log](docs/changelog.md).
 
 ## Run it yourself
 

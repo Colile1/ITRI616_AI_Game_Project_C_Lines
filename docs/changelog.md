@@ -2,6 +2,16 @@
 
 What changed, why, how and how it was checked. Newest first. Entries are added and not rewritten. Plans are in [plans](plans/README.md).
 
+## 1 January 2027: a stronger Planner, without the network
+
+- **Why:** plan 004 asked whether the Scholar could help the Planner, the strongest points opponent, by suggesting moves or by choosing between equally good ones.
+- **Result:** its suggestions made the Planner weaker. Choosing between equals, it won 63.5% of 400 games against the Planner, but the one-line rule "take the most central cell" won 67.5%, and the two were level against each other. The network gets no credit.
+- **What:** the Planner now settles ties by the centre alone. Before, it took the cell worth more points at that moment, which its search had already counted. Hints use the same search, so they improve too. The learning page reports the finding.
+- **How:** `mostCentral` and `bestOf` in `web/js/ai/planner.js`. `bestOf` also drops hopeless moves early, which makes it about 8% faster.
+- **How it was tested:** `scripts/duel.mjs` starts each game with four random moves and plays it twice with sides swapped. What each result would mean was written first, and the final test used starts the first test had not. [The plan and its result](plans/004-network-guides-a-search.md).
+- **Checked:** dropping moves early gave the same move in 1,018 of 1,018 positions. 72 website tests pass.
+- **Limits:** one network, asked once per move. The review page still uses its own, older way to name one of several equal moves.
+
 ## 1 January 2027: the retrained network plays, and did not fix the weakness
 
 - **Why:** the old points network won nothing against a player that counts points. Plan 002 asked whether training without the known faults would change that. Steps 7 and 8.
