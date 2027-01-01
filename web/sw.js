@@ -14,7 +14,7 @@ const SHELL = [
   "data/opponents.json", "data/ladder.json", "data/puzzles.json", "data/training.json", "data/version.json",
   "images/icon-180.png", "images/icon-192.png", "images/icon-512.png", "images/icon-maskable.png",
   "images/marble.svg", "images/wood.svg",
-  "js/common.js", "js/look-boot.js", "js/charts.js", "js/play.js", "js/about-page.js", "js/learn-page.js", "js/learned.js", "js/progress-page.js", "js/puzzle-page.js", "js/rules-page.js",
+  "js/common.js", "js/look-boot.js", "js/charts.js", "js/play.js", "js/about-page.js", "js/learn-page.js", "js/learned.js", "js/progress-page.js", "js/puzzle-page.js",
   "js/engine/board.js", "js/engine/lines.js", "js/engine/rules.js",
   "js/ai/encoding.js", "js/ai/greedy.js", "js/ai/network.js", "js/ai/opponents.js",
   "js/ai/planner.js", "js/ai/review.js", "js/ai/search.js", "js/ai/solver.js", "js/ai/worker.js",

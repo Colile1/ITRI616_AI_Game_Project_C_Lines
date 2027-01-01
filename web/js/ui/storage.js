@@ -55,8 +55,7 @@ export const saveLook = (store, look) => write(store, LOOK_KEY, look);
 /** Whether sounds are on. They start off. */
 export const loadSound = (store) => read(store, SOUND_KEY).on === true;
 export const saveSound = (store, on) => write(store, SOUND_KEY, { on });
-/** Whether the visitor has finished or closed the welcome. */
-export const loadSeen = (store) => read(store, SEEN_KEY).welcome === true;
+/** Remember that the visitor has finished or closed the welcome. Read by look-boot.js. */
 export const saveSeen = (store) => write(store, SEEN_KEY, { welcome: true });
 export const loadRecord = (store) => read(store, RECORD_KEY);
 export const saveRecord = (store, record) => write(store, RECORD_KEY, record);

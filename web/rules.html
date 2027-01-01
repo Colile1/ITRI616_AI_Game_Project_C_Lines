@@ -48,7 +48,10 @@
         <div class="rules-grid">
           <div><h2 class="card-title">Points game</h2>
             <p>Play until the board is full. Every unbroken line of three or more scores, and the higher total wins.</p>
-            <div id="points-table" class="table-scroll"></div>
+            <div class="table-scroll"><table class="data-table" id="points-table">
+              <thead><tr><th scope="col">Line length</th><th scope="col">Points</th></tr></thead>
+              <tbody><tr><td>3</td><td>0.25</td></tr><tr><td>4</td><td>1</td></tr><tr><td>5</td><td>2</td></tr><tr><td>6</td><td>3</td></tr><tr><td>7</td><td>4</td></tr><tr><td>8</td><td>5</td></tr></tbody>
+            </table></div>
             <p class="hint">Only the full line counts: five in a row scores as a five, not as two fours. One piece can be part of up to four lines.</p></div>
           <div><h2 class="card-title">First to four</h2>
             <p>The first player to get four or more in a row wins at once. If the board fills first, it is a draw.</p>
@@ -68,7 +71,6 @@
     </main>
   </div>
   <script src="js/common.js"></script>
-  <script type="module" src="js/rules-page.js"></script>
   <script type="module" src="js/ui/look-panel.js"></script>
 </body>
 </html>

@@ -34,7 +34,6 @@ function drawStats(record, puzzles) {
     tile.append(make("div", "stat-value", value.toLocaleString("en")), make("div", "stat-label", label));
     return tile;
   }));
-  byId("empty").hidden = games + Object.keys(puzzles).length > 0;
 }
 
 /** Results against every opponent, and who to beat next. */

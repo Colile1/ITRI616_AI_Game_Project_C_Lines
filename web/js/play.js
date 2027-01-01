@@ -13,7 +13,7 @@ import { drawPlayers, moveListText, opinion, playerNames, recordText, statusText
 import { drawReview } from "./ui/review-list.js";
 import { decodeGame, encodeGame } from "./ui/share.js";
 import { playSound } from "./ui/sound.js";
-import { addResult, loadAside, loadGame, loadRecord, loadSeen, loadSetup, openStore, saveAside, saveGame, saveSeen, saveSetup } from "./ui/storage.js";
+import { addResult, loadAside, loadGame, loadRecord, loadSetup, openStore, saveAside, saveGame, saveSeen, saveSetup } from "./ui/storage.js";
 
 const MIN_THINK_MS = 350; // a reply faster than this is easy to miss
 const TWO_PLAYERS = "two-players";
@@ -178,12 +178,7 @@ function makeMove(cell) {
   advance();
 }
 
-/** Offer the lesson to someone who has never been here. */
-function welcome() {
-  const isNew = !loadSeen(store) && !Object.keys(loadRecord(store)).length && !game.moves.length && !replay && !game.isFriend;
-  byId("welcome").hidden = !isNew;
-}
-
+/** The welcome is on the page from the start; css/game.css hides it from anyone look-boot.js has seen before. */
 function closeWelcome() {
   saveSeen(store);
   byId("welcome").hidden = true;
@@ -408,7 +403,6 @@ async function main() {
   const problem = byId("page-banner").textContent;
   if (!resumeGame()) startGame();
   if (problem) showBanner(byId("page-banner"), problem);
-  welcome();
 }
 
 main();

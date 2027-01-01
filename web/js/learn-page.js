@@ -43,8 +43,10 @@ function choose(cell) {
   show(grid, { text, line, last: right ? [cell] : [] });
   if (!right) return;
   byId("lesson-meter").style.width = `${(100 * (step + 1)) / EXERCISES.length}%`;
-  if (step === EXERCISES.length - 1) saveSeen(store);
-  (step === EXERCISES.length - 1 ? byId("finish-link") : byId("next")).focus({ preventScroll: true });
+  if (step < EXERCISES.length - 1) return byId("next").focus({ preventScroll: true });
+  saveSeen(store);
+  byId("finish").scrollIntoView({ block: "nearest" }); // on a phone it is below the screen
+  byId("finish-link").focus({ preventScroll: true });
 }
 
 byId("next").addEventListener("click", () => open(step + 1));

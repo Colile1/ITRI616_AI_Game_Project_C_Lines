@@ -6,6 +6,8 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
+import { POINTS_FOR_LENGTH } from "../../web/js/engine/lines.js";
+import { EXERCISES } from "../../web/js/ui/lesson.js";
 
 const web = new URL("../../web/", import.meta.url);
 const SITE = "https://colile1.github.io/c-lines/";
@@ -57,4 +59,12 @@ test("the details for search engines can be read", () => {
   const data = JSON.parse(part(pages.find(({ name }) => name === "index.html").html, /<script type="application\/ld\+json">(.*?)<\/script>/s));
   assert.equal(data.url, SITE);
   assert.equal(data.offers.price, "0");
+});
+
+test("numbers and words written into pages match the game", () => {
+  const html = (wanted) => pages.find(({ name }) => name === wanted).html;
+  const rows = [...part(html("rules.html"), /id="points-table">.*?<tbody>(.*?)<\/tbody>/s).matchAll(/<td>(.*?)<\/td><td>(.*?)<\/td>/g)];
+  assert.deepEqual(rows.map(([, length, points]) => [Number(length), Number(points)]), Object.entries(POINTS_FOR_LENGTH).map(([length, points]) => [Number(length), points]));
+  assert.equal(part(html("learn.html"), /id="lesson-title">(.*?)</), EXERCISES[0].title);
+  assert.equal(part(html("learn.html"), /id="status"[^>]*>(.*?)</), EXERCISES[0].task);
 });
