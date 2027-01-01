@@ -10,6 +10,7 @@ import { winningMoves, winsWith } from "../ai/solver.js";
 import { unpackMoves } from "./share.js";
 
 const DAY_MS = 86400000;
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const FIRST_DAY = Date.UTC(2026, 11, 31); // puzzle 1
 
 /** Today's puzzle number, by the calendar on the visitor's device. */
@@ -17,10 +18,14 @@ export function todaysNumber(now = new Date()) {
   return Math.max(1, Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - FIRST_DAY) / DAY_MS) + 1);
 }
 
-/** The date a puzzle belongs to, as the visitor would write it. Input: short - leave out the year. */
-export function puzzleDate(number, locale, short = false) {
-  const style = short ? { day: "numeric", month: "short" } : { day: "numeric", month: "long", year: "numeric" };
-  return new Date(FIRST_DAY + (number - 1) * DAY_MS).toLocaleDateString(locale, { ...style, timeZone: "UTC" });
+/**
+ * The date a puzzle belongs to, such as "31 December 2026". Input: short - "31 Dec".
+ * Written by hand: asking the browser costs a slow phone a tenth of a second.
+ */
+export function puzzleDate(number, short = false) {
+  const date = new Date(FIRST_DAY + (number - 1) * DAY_MS);
+  const month = MONTHS[date.getUTCMonth()];
+  return short ? `${date.getUTCDate()} ${month.slice(0, 3)}` : `${date.getUTCDate()} ${month} ${date.getUTCFullYear()}`;
 }
 
 /** Puzzle number from a link such as "#12". Output: a published number, else today's. */

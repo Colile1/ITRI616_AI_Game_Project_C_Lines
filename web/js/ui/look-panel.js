@@ -86,14 +86,21 @@ function buildPanel() {
   dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
   const refresh = () => { look = cleanLook(loadLook(store)); show(); };
   window.addEventListener("storage", refresh);
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", colourBrowserBar);
   show();
   return dialog;
 }
 
-const dialog = buildPanel();
 const button = make("button", { type: "button", className: "btn-secondary look-button", textContent: "Look and sound" });
 button.setAttribute("aria-haspopup", "dialog");
-button.addEventListener("click", () => dialog.showModal());
+let dialog = null;
+button.addEventListener("click", () => {
+  if (!dialog) { // built when first needed: eight sample boards would slow down every page
+    dialog = buildPanel();
+    document.body.append(dialog);
+  }
+  dialog.showModal();
+});
 document.querySelector(".app-bar").append(button);
-document.body.append(dialog);
+colourBrowserBar();
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", colourBrowserBar);
+window.addEventListener("storage", colourBrowserBar);

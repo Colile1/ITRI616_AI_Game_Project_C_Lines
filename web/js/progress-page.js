@@ -63,7 +63,7 @@ function drawDays(puzzles) {
     const words = !result ? "Open" : result.helped ? "With help" : result.onTime ? "Solved" : "Solved later";
     const day = make("a", `day${result && !result.helped ? " done" : ""}`, "");
     day.href = `puzzle.html#${number}`;
-    day.append(make("span", "day-date", puzzleDate(number, undefined, true)), make("span", "day-result", words));
+    day.append(make("span", "day-date", puzzleDate(number, true)), make("span", "day-result", words));
     const item = make("li", "", "");
     item.append(day);
     return item;

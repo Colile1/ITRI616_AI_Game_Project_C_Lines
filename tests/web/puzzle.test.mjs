@@ -60,7 +60,8 @@ test("the puzzle changes at midnight on the visitor's calendar", () => {
   assert.equal(todaysNumber(new Date(2026, 11, 31, 23, 59)), 1);
   assert.equal(todaysNumber(new Date(2027, 0, 1, 0, 1)), 2);
   assert.equal(todaysNumber(new Date(2020, 0, 1)), 1, "a wrong clock still gets a puzzle");
-  assert.equal(puzzleDate(2, "en-GB"), "1 January 2027");
+  assert.equal(puzzleDate(2), "1 January 2027");
+  assert.equal(puzzleDate(1, true), "31 Dec");
 });
 
 test("links open published puzzles only", () => {
