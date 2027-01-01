@@ -24,17 +24,17 @@ A stranger should trust the site, understand the game within a minute and have a
 
 | Step | What | Finished when | Status |
 |---|---|---|---|
-| 1 | **Learn by playing:** four short exercises on a small position, one idea each | A new player scores, blocks and makes two lines at once without reading the rules | |
-| 2 | **A welcome that helps:** first-time visitors are offered the lesson, and the Play page leads on to the puzzle and progress | Shown once, easy to close, never in the way of a game | |
-| 3 | **Sound:** quiet tones for a move, points and the end of a game. Off until switched on | No sound files. Remembered on the device | |
-| 4 | **Trust:** an About page with contact, version and terms, and a Privacy page in plain words | Every statement is true today and can be checked in the code | |
-| 5 | **Security:** each page allows only its own code and files | A test fails if a page loses the rule, and no browser reports a violation | |
-| 6 | **Every browser:** automatic tests in the engines of Chrome, Firefox and Safari, and at Android and iPhone sizes | A failure stops publishing | |
-| 7 | **Accessibility:** an automatic check (WCAG 2.2 AA rules) of every page, in a light and a dark look | No findings | |
-| 8 | **Quality marks:** Google's Lighthouse on each change | At least 95 of 100 for accessibility, good practice and search, and 90 for speed on a simulated slow phone | |
-| 9 | **Being found:** page addresses, sharing card, game details for search engines, site map | Present on every page, by test | |
-| 10 | **Watching the live site:** a test visit every day | GitHub emails the owner when it fails | |
-| 11 | **Reports people can use:** forms for a problem and for an idea, and a way to report a security hole | Linked from the About page, with the version filled in | |
+| 1 | **Learn by playing:** four short exercises on a small position, one idea each | A new player scores, blocks and makes two lines at once without reading the rules | Built. Whether it teaches must be seen with real people |
+| 2 | **A welcome that helps:** first-time visitors are offered the lesson, and the Play page leads on to the puzzle and progress | Shown once, easy to close, never in the way of a game | Done |
+| 3 | **Sound:** quiet tones for a move, points and the end of a game. Off until switched on | No sound files. Remembered on the device | Done |
+| 4 | **Trust:** an About page with contact, version and terms, and a Privacy page in plain words | Every statement is true today and can be checked in the code | Done |
+| 5 | **Security:** each page allows only its own code and files | A test fails if a page loses the rule, and no browser reports a violation | Done |
+| 6 | **Every browser:** automatic tests in the engines of Chrome, Firefox and Safari, and at Android and iPhone sizes | A failure stops publishing | Done |
+| 7 | **Accessibility:** an automatic check (WCAG 2.2 AA rules) of every page, in a light and a dark look | No findings | Done: no findings |
+| 8 | **Quality marks:** Google's Lighthouse on each change | At least 95 of 100 for accessibility, good practice and search, and 90 for speed on a simulated slow phone | Done: 100 everywhere, except 95 for speed on the Play page |
+| 9 | **Being found:** page addresses, sharing card, game details for search engines, site map | Present on every page, by test | Done |
+| 10 | **Watching the live site:** a test visit every day | GitHub emails the owner when it fails | Built. Starts once it is on the main branch |
+| 11 | **Reports people can use:** forms for a problem and for an idea, and a way to report a security hole | Linked from the About page, with the version filled in | Done |
 
 ## Rules while building
 

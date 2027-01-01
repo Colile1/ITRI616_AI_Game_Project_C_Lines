@@ -10,6 +10,7 @@ What changed, why, how and how it was checked. Newest first. Entries are added a
 - **For safety:** every page tells the browser to refuse code and files from anywhere else.
 - **For quality:** each change is tested in the engines of Chrome, Firefox and Safari and at two phone sizes. Every page is checked for accessibility in a light and a dark look. Lighthouse sets lower limits for speed, accessibility, good practice and search. A failure stops publishing. A test visits the live site every day.
 - **Also fixed:** pages no longer jump while they load. On a phone the strength table could not be scrolled with a keyboard. The Planner drops hopeless moves earlier and is about a quarter faster, with the same moves in 511 of 511 positions.
+- **Measured:** Lighthouse gives 100 for accessibility, good practice and search on six pages, and for speed 95 on the Play page and 100 on the others. The first measurement gave 77 to 80 for speed on four pages.
 - **Limits:** the terms and privacy page were not written by a lawyer. No person who uses a screen reader has tried the site, and no real phone has been used. Contact needs a GitHub account.
 
 ## 1 January 2027: your progress, and a way to move it
