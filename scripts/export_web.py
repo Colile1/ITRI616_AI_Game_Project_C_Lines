@@ -32,8 +32,8 @@ SIZE_DIR = f"size_{BOARD_SIZE:02d}"
 WEB_DIR = ROOT_DIR / "web"
 FIXTURE_DIR = ROOT_DIR / "tests" / "web" / "fixtures"
 OPPONENTS_PATH = WEB_DIR / "data" / "opponents.json"
-CHART_RUNS = {"points_full": "run_pts_002", "first_to_four": "run_ftf_004"}
-CHART_COLUMNS = ("win_rate_vs_random", "win_rate_vs_heuristic", "mean_ep_len")
+CHART_RUNS = {"points_full": "run_pts_006", "first_to_four": "run_ftf_004"}
+CHART_COLUMNS = ("win_rate_vs_random", "win_rate_vs_heuristic", "win_rate_vs_teacher", "mean_ep_len")
 
 
 def snapshot_weights(run_id: str, gen: str) -> Path:
@@ -137,6 +137,8 @@ def export_charts() -> None:
         rows = [by_game[game] for game in sorted(by_game)]
         out[mode] = {"run": run_id, "game": [int(r["game"]) for r in rows]}
         for column in CHART_COLUMNS:
+            if column not in rows[0]:   # older runs had no teacher
+                continue
             out[mode][column] = [float(r[column]) if r[column] else None for r in rows]
     (WEB_DIR / "data" / "training.json").write_text(json.dumps(out, separators=(",", ":")), encoding="utf8")
     print(f"Training curves: {len(out)}")

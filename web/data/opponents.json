@@ -45,9 +45,19 @@
    "games": 10000
   },
   {
+   "id": "points-6",
+   "name": "Scholar",
+   "label": "Level 3: Scholar",
+   "mode": "points_full",
+   "note": "A newer neural network that practised against the Calculator. Builds lines far better than the Strategist, but is still no match for careful counting.",
+   "kind": "network",
+   "model": "run_pts_006-best",
+   "games": 1750
+  },
+  {
    "id": "points-3",
    "name": "Calculator",
-   "label": "Level 3: Calculator",
+   "label": "Level 4: Calculator",
    "mode": "points_full",
    "note": "No neural network. Counts what each cell is worth to both sides and takes the richest one.",
    "kind": "greedy"
@@ -55,7 +65,7 @@
   {
    "id": "points-4",
    "name": "Partnership",
-   "label": "Level 4: Partnership",
+   "label": "Level 5: Partnership",
    "mode": "points_full",
    "note": "The Calculator finds the richest cells and the neural network chooses between them.",
    "kind": "network",
@@ -66,7 +76,7 @@
   {
    "id": "points-5",
    "name": "Planner",
-   "label": "Level 5: Planner",
+   "label": "Level 6: Planner",
    "mode": "points_full",
    "note": "No neural network. Looks six moves ahead and prefers the centre. The hardest opponent in this mode.",
    "kind": "planner",

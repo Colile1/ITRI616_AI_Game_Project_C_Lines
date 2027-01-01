@@ -48,6 +48,7 @@ function drawCharts(training, { modes }) {
     byId("charts").append(heading(modes[mode].label), lineChart(run.game, [
       { name: "Against random moves", values: run.win_rate_vs_random },
       { name: "Against the line builder", values: run.win_rate_vs_heuristic },
+      ...(run.win_rate_vs_teacher ? [{ name: "Against the score counter", values: run.win_rate_vs_teacher }] : []),
     ], {
       xTitle: "Training games played", yTitle: "Win rate (higher is better)", yMax: 1, format: percent,
       caption: modes[mode].curve, label: `Win rate during training, ${modes[mode].label}`,
