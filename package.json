@@ -1,9 +1,15 @@
 {
   "name": "c-lines",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "start": "node scripts/serve.mjs",
     "test": "node --test tests/web/*.test.mjs",
-    "start": "python -m http.server 8000 --directory web"
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1"
   }
 }

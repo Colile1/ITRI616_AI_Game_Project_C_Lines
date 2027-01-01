@@ -17,10 +17,10 @@ export function todaysNumber(now = new Date()) {
   return Math.max(1, Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - FIRST_DAY) / DAY_MS) + 1);
 }
 
-/** The date a puzzle belongs to, as the visitor would write it. */
-export function puzzleDate(number, locale) {
-  return new Date(FIRST_DAY + (number - 1) * DAY_MS)
-    .toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+/** The date a puzzle belongs to, as the visitor would write it. Input: short - leave out the year. */
+export function puzzleDate(number, locale, short = false) {
+  const style = short ? { day: "numeric", month: "short" } : { day: "numeric", month: "long", year: "numeric" };
+  return new Date(FIRST_DAY + (number - 1) * DAY_MS).toLocaleDateString(locale, { ...style, timeZone: "UTC" });
 }
 
 /** Puzzle number from a link such as "#12". Output: a published number, else today's. */
