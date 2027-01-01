@@ -2,6 +2,16 @@
 
 What changed, why, how and how it was checked. Newest first. Entries are added and not rewritten. Plans are in [plans](plans/README.md).
 
+## 1 January 2027: from prototype to product
+
+- **Why:** a stranger had to read the rules first, nobody had tried the site in Safari, and a school or company could not find out who makes it or what happens to data. Plan 007.
+- **For players:** a lesson of four exercises, offered on the first visit. Quiet sounds, off until switched on. Ways onward below the board.
+- **For trust:** an About page with contact, version, terms and answers for schools and companies. A Privacy page in plain words. Forms for problems and ideas, and a security policy.
+- **For safety:** every page tells the browser to refuse code and files from anywhere else.
+- **For quality:** each change is tested in the engines of Chrome, Firefox and Safari and at two phone sizes. Every page is checked for accessibility in a light and a dark look. Lighthouse sets lower limits for speed, accessibility, good practice and search. A failure stops publishing. A test visits the live site every day.
+- **Also fixed:** pages no longer jump while they load. On a phone the strength table could not be scrolled with a keyboard. The Planner drops hopeless moves earlier and is about a quarter faster, with the same moves in 511 of 511 positions.
+- **Limits:** the terms and privacy page were not written by a lawyer. No person who uses a screen reader has tried the site, and no real phone has been used. Contact needs a GitHub account.
+
 ## 1 January 2027: your progress, and a way to move it
 
 - **Why:** results lived in one browser, with no overview and no way to another device. Accounts would need a server and personal data, so a link comes first. Plan 005.

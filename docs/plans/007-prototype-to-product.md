@@ -53,6 +53,7 @@ These decide whether it becomes a business, and no code replaces them.
 | Have the terms and privacy page read by a lawyer | They are written in plain words by a non-lawyer |
 | Watch five people play | No test shows where people get bored |
 | Decide who pays, if anyone | Schools, a paid version, or nobody. It changes what to build next |
+| Move the site before selling anything | GitHub Pages forbids running an online business on it. Choose the own address first: saved progress belongs to the address, so moving without one leaves it behind |
 | Google Play | The site can be wrapped as an app. It needs a developer account in the owner's name |
 
 ## Left out for now
