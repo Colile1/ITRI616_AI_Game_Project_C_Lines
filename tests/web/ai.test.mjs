@@ -10,7 +10,7 @@ import { outcome } from "../../web/js/engine/rules.js";
 import { greedyPoints, urgentCell } from "../../web/js/ai/greedy.js";
 import { parseModel } from "../../web/js/ai/network.js";
 import { chooseMove } from "../../web/js/ai/opponents.js";
-import { planPoints } from "../../web/js/ai/planner.js";
+import { bestOf, mostCentral, planPoints, rateMove, shortlist } from "../../web/js/ai/planner.js";
 import { searchMove } from "../../web/js/ai/search.js";
 import { play } from "../../web/js/engine/board.js";
 
@@ -70,4 +70,21 @@ test("the planner takes a five over a four", () => {
   // Player 1 holds A1-B1-D1-E1 (C1 makes five) and A3-B3-C3 (D3 makes four).
   const position = fromMoves([0, 63, 1, 45, 3, 56, 4, 42, 16, 37, 17, 60, 18, 47]);
   assert.equal(planPoints(position, { depth: 4, width: 8 }, () => 0), 2);
+});
+
+test("dropping hopeless moves early does not change which moves are best", () => {
+  const options = { depth: 4, width: 6 };
+  for (const moves of [[], [27, 28, 35, 36, 0], [0, 63, 1, 45, 3, 56, 4, 42, 16, 37, 17, 60, 18, 47]]) {
+    const position = fromMoves(moves);
+    const list = shortlist(position.grid, position.toMove, 12);
+    const exact = list.map(({ cell }) => rateMove(position, cell, options));
+    const wanted = list.filter((_, n) => exact[n] === Math.max(...exact)).map(({ cell }) => cell);
+    assert.deepEqual(bestOf(position, list, options).map(({ cell }) => cell), wanted);
+  }
+});
+
+test("the planner settles a tie by the centre, not by points now", () => {
+  const corner = { cell: 0, worth: 9 }, middle = { cell: 27, worth: 0 };
+  assert.deepEqual(mostCentral([corner, middle]), [middle]);
+  assert.ok([27, 28, 35, 36].includes(planPoints(newPosition(), { depth: 4, width: 8 }, () => 0)));
 });

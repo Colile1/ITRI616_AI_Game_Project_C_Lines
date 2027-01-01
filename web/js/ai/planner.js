@@ -8,7 +8,7 @@ import { pointsGained } from "../engine/lines.js";
 import { allBest, pickOne } from "./greedy.js";
 
 /** Cells worth considering: points for the mover, and points taken from the other side. */
-function shortlist(grid, player, width) {
+export function shortlist(grid, player, width) {
   const foe = otherPlayer(player);
   return emptyCells(grid).map((cell) => {
     const gain = pointsGained(grid, cell, player);
@@ -51,20 +51,38 @@ export function bestMove(position, { depth, width }) {
 }
 
 /**
- * Choose a cell by looking ahead; equal results go to the cell worth
- * more now, then to the more central one, which keeps more lines open.
+ * Find the best of some moves, and every move exactly as good. A move that
+ * cannot reach the best so far is dropped early, which saves most of the work.
+ * Inputs: position; moves - from shortlist; options as in planPoints.
+ * Output: the best moves.
+ */
+export function bestOf({ grid, toMove }, moves, { depth, width }) {
+  const board = grid.slice();
+  let best = -Infinity;
+  const rated = moves.map((move) => {
+    board[move.cell] = toMove;
+    // Points are whole numbers, so "best - 1" still tells a tie from a loss.
+    const value = move.gain - lead(board, otherPlayer(toMove), depth - 1, width, -Infinity, move.gain - best + 1);
+    board[move.cell] = EMPTY;
+    best = Math.max(best, value);
+    return { ...move, value };
+  });
+  return allBest(rated, (move) => move.value);
+}
+
+/**
+ * Settle a tie: the most central cells, which keep more lines open. Taking the
+ * cell worth more points now sounds wiser but loses two games in three to this
+ * rule (docs/plans/004-network-guides-a-search.md).
+ */
+export const mostCentral = (moves) => allBest(moves, (move) => -centreDistance(move.cell));
+
+/**
+ * Choose a cell by looking ahead. Equal results go to mostCentral.
  * Inputs: position; options.depth - moves ahead; options.width - moves tried
  * at each step; random - function returning [0, 1).
  */
-export function planPoints({ grid, toMove }, { depth = 4, width = 8 } = {}, random) {
-  const board = grid.slice();
-  const moves = shortlist(board, toMove, width).map((move) => {
-    board[move.cell] = toMove;
-    const value = move.gain - lead(board, otherPlayer(toMove), depth - 1, width, -Infinity, Infinity);
-    board[move.cell] = EMPTY;
-    return { ...move, value };
-  });
-  const top = allBest(moves, (move) => move.value);
-  const richest = allBest(top, (move) => move.worth);
-  return pickOne(allBest(richest, (move) => -centreDistance(move.cell)), random).cell;
+export function planPoints(position, { depth = 4, width = 8 } = {}, random) {
+  const moves = shortlist(position.grid, position.toMove, width);
+  return pickOne(mostCentral(bestOf(position, moves, { depth, width })), random).cell;
 }

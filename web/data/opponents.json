@@ -190,6 +190,7 @@
   "The Scholar was trained again from the start, after faults in the first training were found. It wins 70% of its games against the line builder, where the Strategist wins 27%, but only 1% against the score counter. Retraining did not fix that weakness.",
   "The Scholar is shown how many points every cell is worth. It learned how to use that information, not how to count.",
   "The Partnership is much stronger than either half, but a one-line rule, prefer the centre, breaks ties about as well as the network does. The network rediscovered that idea; it did not go beyond it.",
+  "The network was also tried as a helper for the Planner. Its suggested moves made the Planner weaker. Letting it decide between equally good moves won 63.5% of 400 games, but a one-line rule, take the most central cell, won 67.5%. The Planner now uses that rule, without the network.",
   "In first to four, whoever starts has a large advantage.",
   "The network's opinion of a position is a learned guess, not a probability of winning."
  ]
