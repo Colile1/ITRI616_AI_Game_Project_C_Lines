@@ -9,6 +9,7 @@ const PUZZLE_KEY = "c-lines.puzzles";
 const GAME_KEY = "c-lines.game";
 const ASIDE_KEY = "c-lines.aside";
 const LOOK_KEY = "c-lines.look"; // also read by look-boot.js
+const ALL_KEYS = [RECORD_KEY, SETUP_KEY, PUZZLE_KEY, GAME_KEY, ASIDE_KEY, LOOK_KEY];
 
 /** Read a stored object. Output: the object, or {} when absent or unreadable. */
 function read(store, key) {
@@ -30,12 +31,17 @@ function write(store, key, value) {
   }
 }
 
+/** Forget everything this site saved. Other sites on the same address are left alone. */
+export function deleteAll(store) {
+  ALL_KEYS.forEach((key) => store.removeItem(key));
+}
+
 /** The browser's storage, or a stand-in when access is blocked. */
 export function openStore() {
   try {
     return window.localStorage;
   } catch {
-    return { getItem: () => null, setItem: () => {} };
+    return { getItem: () => null, setItem: () => {}, removeItem: () => {} };
   }
 }
 
@@ -45,6 +51,7 @@ export const saveSetup = (store, setup) => write(store, SETUP_KEY, setup);
 export const loadLook = (store) => read(store, LOOK_KEY);
 export const saveLook = (store, look) => write(store, LOOK_KEY, look);
 export const loadRecord = (store) => read(store, RECORD_KEY);
+export const saveRecord = (store, record) => write(store, RECORD_KEY, record);
 
 /** The unfinished game, as a link fragment, or "" when there is none. */
 export const loadGame = (store) => read(store, GAME_KEY).fragment ?? "";
@@ -55,6 +62,7 @@ export const loadAside = (store) => read(store, ASIDE_KEY).fragment ?? "";
 export const saveAside = (store, fragment) => write(store, ASIDE_KEY, { fragment });
 
 export const loadPuzzles = (store) => read(store, PUZZLE_KEY);
+export const savePuzzles = (store, results) => write(store, PUZZLE_KEY, results);
 
 /** Keep the first result for a puzzle; solving it again changes nothing. */
 export function savePuzzle(store, number, result) {
