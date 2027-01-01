@@ -62,6 +62,18 @@ test("the puzzle opens and answers", async ({ page }) => {
   await expect(page.locator("#status")).toContainText(/Good\.|Solved/);
 });
 
+test("buttons wait until the page works", async ({ page }) => {
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  await page.route("**/puzzles.json", async (route) => { await held; await route.continue(); });
+  await page.goto("puzzle.html");
+  const answer = page.getByRole("button", { name: "Show the move" });
+  await expect(answer).toBeDisabled();
+  release();
+  await answer.click(); // waits until it is switched on
+  await expect(page.locator("#board .hint")).toHaveCount(1);
+});
+
 test("the game works without a connection", async ({ page, context, browserName }) => {
   test.skip(browserName !== "chromium", "Playwright can only cut the connection of a service worker in Chromium");
   await page.goto("");

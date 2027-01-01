@@ -176,6 +176,7 @@ function bindControls() {
 
 async function main() {
   bindControls();
+  controlsReady();
   draw();
   readAddress();
   try {

@@ -399,6 +399,7 @@ async function main() {
   bindControls();
   byId("tools").open = window.matchMedia("(min-width: 961px)").matches; // on a phone they would push the page down
   byId("no-welcome").addEventListener("click", closeWelcome);
+  controlsReady();
   if (openSharedGame()) return;
   const problem = byId("page-banner").textContent;
   if (!resumeGame()) startGame();

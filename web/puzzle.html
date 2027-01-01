@@ -57,13 +57,13 @@
           <div id="board" class="board" role="grid" aria-label="Puzzle board"></div>
           <div class="play-side">
             <div class="button-row">
-              <button class="btn-primary" type="button" id="share" hidden>Copy result</button>
-              <button class="btn-secondary" type="button" id="answer">Show the move</button>
-              <button class="btn-secondary" type="button" id="restart">Start again</button>
+              <button class="btn-primary" type="button" id="share" hidden disabled data-wait>Copy result</button>
+              <button class="btn-secondary" type="button" id="answer" disabled data-wait>Show the move</button>
+              <button class="btn-secondary" type="button" id="restart" disabled data-wait>Start again</button>
             </div>
             <div class="button-row">
-              <button class="btn-secondary" type="button" id="previous">Earlier puzzle</button>
-              <button class="btn-secondary" type="button" id="next">Later puzzle</button>
+              <button class="btn-secondary" type="button" id="previous" disabled data-wait>Earlier puzzle</button>
+              <button class="btn-secondary" type="button" id="next" disabled data-wait>Later puzzle</button>
             </div>
             <p class="hint" id="earlier-result"></p>
             <p class="hint" id="streak"></p>

@@ -28,6 +28,13 @@ test("every page has the same menu, footer and security rule", () => {
   }
 });
 
+test("buttons and fields stay off until the page works", () => {
+  for (const { name, html } of pages) {
+    const controls = html.replace(/<dialog.*?<\/dialog>/s, "").match(/<(?:button|select|input)\b[^>]*>/g) ?? [];
+    for (const control of controls) assert.match(control, / disabled data-wait>$/, `${name}: ${control}`);
+  }
+});
+
 test("every page has one heading, its own title and a useful description", () => {
   for (const { name, html } of pages) {
     assert.equal(html.match(/<h1/g)?.length, 1, name);
