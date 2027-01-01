@@ -1,0 +1,30 @@
+# Plan 004: play the versions in scripts/guided.mjs against each other. The
+# results are in the summary of each run.
+name: Guided search duel
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/duel.mjs
+      - scripts/guided.mjs
+      - .github/workflows/duel.yml
+
+permissions:
+  contents: read
+
+jobs:
+  duel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # First test: starts 0 to 99. The final test uses starts from 10000.
+        pair: [swap planner, add planner, add wide, tie planner, wide planner, planner8 planner]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node scripts/duel.mjs ${{ matrix.pair }} --starts 100 --from 0 --threads 4 | tee -a "$GITHUB_STEP_SUMMARY"

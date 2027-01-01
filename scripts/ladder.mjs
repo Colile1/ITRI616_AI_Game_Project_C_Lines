@@ -13,21 +13,11 @@ import { newPosition, play } from "../web/js/engine/board.js";
 import { outcome } from "../web/js/engine/rules.js";
 import { parseModel } from "../web/js/ai/network.js";
 import { chooseMove } from "../web/js/ai/opponents.js";
+import { seededRandom } from "./seeded-random.mjs";
 
 const HERE = fileURLToPath(import.meta.url);
 const Z = 1.96; // 95% confidence
 const DEFAULT_THREADS = Math.max(1, Math.floor(availableParallelism() / 3)); // leave the computer usable
-
-/** Seeded random numbers (mulberry32), so a rerun gives the same table. */
-function seededRandom(seed) {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /** Read a model file from disk. */
 function readModel(dir, id) {
