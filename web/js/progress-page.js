@@ -49,6 +49,7 @@ function drawOpponents(record) {
       return { Opponent: o.label, Status: won ? "Beaten" : o === next ? "Beat this one next" : won + lost + drew ? "Not beaten yet" : "Not played yet", Won: won, Lost: lost, Drawn: drew };
     });
     const table = make("div", "table-scroll", "");
+    Object.assign(table, { tabIndex: 0, role: "region", ariaLabel: `Results, ${label}` }); // so the keyboard can scroll it
     table.append(buildTable(rows));
     box.append(make("h3", "card-title", label), make("p", "hint", next ? `Next to beat: ${next.name}.` : "You have beaten every opponent in this game."), table);
   }

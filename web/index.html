@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>C_lines - play a neural network that taught itself</title>
   <meta name="description" content="A line-building board game against a neural network that learned by playing itself. Runs entirely in your browser.">
@@ -10,6 +11,11 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://colile1.github.io/c-lines/">
   <meta property="og:image" content="https://colile1.github.io/c-lines/images/preview.png">
+  <meta property="og:site_name" content="C_lines">
+  <meta property="og:image:alt" content="A C_lines board with lines of blue discs and black rings">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://colile1.github.io/c-lines/">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": "C_lines", "url": "https://colile1.github.io/c-lines/", "image": "https://colile1.github.io/c-lines/images/preview.png", "description": "A line-building board game against calculating opponents and neural networks that learned by playing. Free, without an account.", "genre": "Board game", "applicationCategory": "GameApplication", "operatingSystem": "Any, in a browser", "playMode": ["SinglePlayer", "MultiPlayer"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Colile Sibanda"}}</script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Ccircle cx='10' cy='16' r='7' fill='%231a73e8'/%3E%3Ccircle cx='23' cy='16' r='5' fill='none' stroke='%23202124' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="images/icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -28,11 +34,12 @@
     <nav class="nav-rail" aria-label="Pages">
       <ul>
         <li><a href="index.html" class="active" aria-current="page">Play</a></li>
+        <li><a href="learn.html">Learn to play</a></li>
         <li><a href="puzzle.html">Daily puzzle</a></li>
         <li><a href="progress.html">Your progress</a></li>
         <li><a href="learned.html">How the AI learned</a></li>
         <li><a href="rules.html">Rules</a></li>
-        <li><a href="https://github.com/Colile1/c-lines">Source code</a></li>
+        <li><a href="about.html">About</a></li>
       </ul>
     </nav>
     <main class="content">
@@ -43,6 +50,13 @@
           <a href="rules.html">Full rules</a>
         </div>
         <p class="card-body" id="mode-summary"></p>
+        </div>
+        <div class="friend-block welcome" id="welcome" hidden>
+          <p class="hint">New here? Four short exercises show you how to play. They take about a minute.</p>
+          <div class="button-row">
+            <a class="btn-primary" href="learn.html">Learn by playing</a>
+            <button class="btn-secondary" type="button" id="no-welcome">No thanks</button>
+          </div>
         </div>
         <div id="page-banner"></div>
         <noscript><div class="banner banner-error">This game needs JavaScript. Please turn it on and reload.</div></noscript>
@@ -104,7 +118,16 @@
           </div>
         </div>
       </section>
-      <footer class="site-footer">The AI runs on your device: no account, no tracking, nothing is uploaded. © 2026 Colile Sibanda, all rights reserved. Also by Colile: <a href="https://colile1.github.io/pipeline-lab/">Pipeline Lab</a>. <a href="https://github.com/Colile1">All projects</a>.</footer>
+      <section class="card-row" aria-label="More to do">
+        <a class="card more" href="puzzle.html"><h2 class="card-title">Daily puzzle</h2><p class="card-body">One winning move, and only one. A new position every day.</p></a>
+        <a class="card more" href="learn.html"><h2 class="card-title">Learn to play</h2><p class="card-body">Four exercises, about a minute.</p></a>
+        <a class="card more" href="progress.html"><h2 class="card-title">Your progress</h2><p class="card-body">Who you have beaten, who is next, and how to take it to another device.</p></a>
+      </section>
+      <footer class="site-footer">
+        <p>Everything runs on your device: no account, no tracking, nothing is uploaded.</p>
+        <p><a href="privacy.html">Privacy</a> <a href="about.html">About and contact</a> <a href="https://github.com/Colile1/c-lines">Source code</a> <a href="https://colile1.github.io/pipeline-lab/">Pipeline Lab, also by Colile</a></p>
+        <p>© 2026-2027 Colile Sibanda, all rights reserved.</p>
+      </footer>
     </main>
   </div>
   <script src="js/common.js"></script>

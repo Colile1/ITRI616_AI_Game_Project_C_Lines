@@ -10,7 +10,7 @@ import vm from "node:vm";
 
 const web = new URL("../../web/", import.meta.url);
 const BASE = "https://example.test/game/";
-const NOT_SAVED = ["404.html", "sw.js", "images/preview.png"]; // not needed to play
+const NOT_SAVED = ["404.html", "sw.js", "images/preview.png", "sitemap.xml"]; // not needed to play
 
 /** Load sw.js with a stand-in network and cache. */
 function loadWorker(network) {

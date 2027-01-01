@@ -9,17 +9,17 @@ const CACHE = "c-lines-v1"; // the prefix matters: other sites share this origin
 const NETWORK_WAIT_MS = 4000; // a stalled connection counts as no connection
 
 const SHELL = [
-  "./", "index.html", "learned.html", "progress.html", "puzzle.html", "rules.html", "manifest.webmanifest",
+  "./", "index.html", "about.html", "learn.html", "learned.html", "privacy.html", "progress.html", "puzzle.html", "rules.html", "manifest.webmanifest",
   "css/looks.css", "css/theme.css", "css/game.css",
-  "data/opponents.json", "data/ladder.json", "data/puzzles.json", "data/training.json",
+  "data/opponents.json", "data/ladder.json", "data/puzzles.json", "data/training.json", "data/version.json",
   "images/icon-180.png", "images/icon-192.png", "images/icon-512.png", "images/icon-maskable.png",
   "images/marble.svg", "images/wood.svg",
-  "js/common.js", "js/look-boot.js", "js/charts.js", "js/play.js", "js/learned.js", "js/progress-page.js", "js/puzzle-page.js", "js/rules-page.js",
+  "js/common.js", "js/look-boot.js", "js/charts.js", "js/play.js", "js/about-page.js", "js/learn-page.js", "js/learned.js", "js/progress-page.js", "js/puzzle-page.js", "js/rules-page.js",
   "js/engine/board.js", "js/engine/lines.js", "js/engine/rules.js",
   "js/ai/encoding.js", "js/ai/greedy.js", "js/ai/network.js", "js/ai/opponents.js",
   "js/ai/planner.js", "js/ai/review.js", "js/ai/search.js", "js/ai/solver.js", "js/ai/worker.js",
   "js/ui/ai-client.js", "js/ui/board-view.js", "js/ui/friend.js", "js/ui/game.js", "js/ui/install.js",
-  "js/ui/line-chart.js", "js/ui/look-panel.js", "js/ui/looks.js", "js/ui/panel.js", "js/ui/puzzle.js", "js/ui/qr.js", "js/ui/review-list.js", "js/ui/share.js", "js/ui/storage.js", "js/ui/transfer.js",
+  "js/ui/lesson.js", "js/ui/line-chart.js", "js/ui/look-panel.js", "js/ui/looks.js", "js/ui/panel.js", "js/ui/puzzle.js", "js/ui/qr.js", "js/ui/review-list.js", "js/ui/share.js", "js/ui/sound.js", "js/ui/storage.js", "js/ui/transfer.js",
 ];
 
 const isNetworkFile = (url) => new URL(url).pathname.endsWith(".bin");
