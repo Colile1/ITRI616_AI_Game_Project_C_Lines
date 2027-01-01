@@ -25,6 +25,47 @@ jobs:
           node-version: 22
       - run: npm test
 
+  browsers:
+    name: Real browsers (${{ matrix.browser.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser:
+          - { name: chrome, engine: chromium }
+          - { name: firefox, engine: firefox }
+          - { name: safari, engine: webkit }
+          - { name: android, engine: chromium }
+          - { name: iphone, engine: webkit }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser.engine }}
+      - run: npx playwright test --project=${{ matrix.browser.name }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-${{ matrix.browser.name }}
+          path: test-results
+
+  marks:
+    name: Quality marks (Lighthouse)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: |
+          node scripts/serve.mjs 4173 &
+          sleep 2
+          node scripts/quality-marks.mjs http://127.0.0.1:4173/
+
   python:
     name: Python tests (${{ matrix.group.name }})
     runs-on: ubuntu-latest
@@ -55,7 +96,7 @@ jobs:
   deploy:
     name: Publish site
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    needs: [web, python]
+    needs: [web, browsers, marks, python]
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -65,6 +106,10 @@ jobs:
       url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - name: Write which version this is
+        run: |
+          jq -c --arg commit "${GITHUB_SHA::7}" --arg date "$(date -u '+%-d %B %Y')" '. + {commit: $commit, date: $date}' web/data/version.json > version.tmp
+          mv version.tmp web/data/version.json
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
