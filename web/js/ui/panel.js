@@ -2,7 +2,7 @@
 // Purpose: The words and numbers beside the board.
 // Author: Colile
 
-import { PLAYER_1, PLAYER_2, cellName } from "../engine/board.js";
+import { EMPTY, MODE_POINTS, PLAYER_1, PLAYER_2, cellName } from "../engine/board.js";
 
 const RESULT_WORDS = { won: "You won", lost: "You lost", drew: "It is a draw" };
 
@@ -24,7 +24,19 @@ export function statusText(game, names, thinking) {
     return news + turnText(game, names, thinking);
   }
   const headline = RESULT_WORDS[game.humanResult] ?? (winner ? `${names[winner]} wins` : RESULT_WORDS.drew);
-  return `${headline}${tieBreak && winner ? " on the tie-break" : ""}.`;
+  return `${headline}${tieBreak && winner ? " on the tie-break" : ""}${finalScore(game)}.`;
+}
+
+/** The result in numbers, the winner's first. Empty in the game without points. */
+function finalScore({ mode, scores }) {
+  return mode === MODE_POINTS ? `, ${Math.max(...scores)} to ${Math.min(...scores)}` : "";
+}
+
+/** How much of a points game is left, which ends when the board is full. */
+export function cellsLeftText({ mode, position, result }) {
+  if (mode !== MODE_POINTS || result.over) return "";
+  const left = position.grid.filter((owner) => owner === EMPTY).length;
+  return `${left} ${left === 1 ? "cell" : "cells"} left. The higher score wins when the board is full.`;
 }
 
 /** Whose turn it is. */

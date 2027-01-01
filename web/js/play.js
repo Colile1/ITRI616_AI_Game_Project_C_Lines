@@ -9,7 +9,8 @@ import { BoardView } from "./ui/board-view.js";
 import { friendLink, sendLink, sendText, welcomeText } from "./ui/friend.js";
 import { FRIEND, Game } from "./ui/game.js";
 import { setUpInstall } from "./ui/install.js";
-import { drawPlayers, moveListText, opinion, playerNames, recordText, statusText } from "./ui/panel.js";
+import { nextToBeat } from "./ui/ladder.js";
+import { cellsLeftText, drawPlayers, moveListText, opinion, playerNames, recordText, statusText } from "./ui/panel.js";
 import { drawReview } from "./ui/review-list.js";
 import { decodeGame, encodeGame } from "./ui/share.js";
 import { playSound } from "./ui/sound.js";
@@ -58,6 +59,8 @@ function draw() {
     : hintCell !== null ? `Try ${cellName(hintCell)}.` : statusText(game, names, thinking);
   byId("status").classList.toggle("result", over && !replay);
   drawPlayers(byId("players"), game, names, game.mode === MODE_POINTS);
+  byId("cells-left").textContent = cellsLeftText(game);
+  byId("cells-left").hidden = game.mode !== MODE_POINTS;
   byId("move-list").textContent = moveListText(game.moves);
   byId("undo").disabled = thinking || game.undoSize === 0;
   byId("hint").hidden = over;
@@ -65,6 +68,10 @@ function draw() {
   byId("share").disabled = game.moves.length === 0;
   byId("share").hidden = game.isFriend;
   byId("review-game").hidden = !game.humanResult;
+  const next = nextOpponent();
+  byId("next-opponent").hidden = !next;
+  byId("next-opponent").textContent = next ? `Play ${next.name} next` : "";
+  byId("new-game").className = next ? "btn-secondary" : "btn-primary"; // one main button at a time
   byId("new-game").textContent = over ? "Play again" : "New game";
   byId("change-opponent").hidden = !over;
   byId("setup").hidden = replay !== null || game.started;
@@ -78,6 +85,10 @@ function draw() {
   byId("record").textContent = recordText(loadRecord(store)[game.opponentId], names[game.ai]);
   drawOverlayNotes(names, over);
 }
+
+/** Who to play after a win against the computer. */
+const nextOpponent = () => (opponentOf(game) && game.humanResult === "won"
+  ? nextToBeat(config.opponents, game.mode, loadRecord(store), game.opponentId) : undefined);
 
 /** Offer the game that was replaced, except while the visitor is busy with a new one. */
 function drawAside(over) {
@@ -231,6 +242,12 @@ function startGame() {
   advance();
 }
 
+function playNext() {
+  byId("opponent").value = nextOpponent().id;
+  describeSetup();
+  startGame();
+}
+
 /** Finish with this opponent and go to the choices. */
 function changeOpponent() {
   startGame();
@@ -355,6 +372,7 @@ function bindControls() {
   byId("opponent").addEventListener("change", () => { describeSetup(); startGame(); });
   byId("side").addEventListener("change", startGame);
   byId("new-game").addEventListener("click", startGame);
+  byId("next-opponent").addEventListener("click", playNext);
   byId("change-opponent").addEventListener("click", changeOpponent);
   byId("bring-back").addEventListener("click", bringBack);
   byId("undo").addEventListener("click", () => { game.undo(); advance(); });

@@ -62,6 +62,34 @@ test("the puzzle opens and answers", async ({ page }) => {
   await expect(page.locator("#status")).toContainText(/Good\.|Solved/);
 });
 
+test("the whole board fits on a laptop screen at the first visit", async ({ page, isMobile }) => {
+  test.skip(isMobile, "a phone scrolls");
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("");
+  await expect(page.locator("#status")).toContainText("Your turn");
+  await expect(cell(page, "H8")).toBeInViewport({ ratio: 1 });
+});
+
+test("a win leads on to the next opponent", async ({ page }) => {
+  // One move from a win: disc holds A1 to C1, against the first opponent.
+  await page.goto("");
+  const link = await page.evaluate(async () => {
+    const { encodeGame } = await import("./js/ui/share.js");
+    const { opponents } = await (await fetch("data/opponents.json")).json();
+    const [first] = opponents.filter((o) => o.mode === "first_to_four");
+    return encodeGame({ mode: "first_to_four", opponentId: first.id, human: 1, moves: [0, 56, 1, 58, 2, 61] });
+  });
+  await page.goto(`#${link.replace(/^#/, "")}`);
+  await page.getByRole("button", { name: "Play from here" }).click();
+  await cell(page, "D1").click();
+  await expect(page.locator("#status")).toHaveText("You won.");
+  const before = await page.locator("#opponent").inputValue();
+  await expect(page.locator("#next-opponent")).toBeVisible();
+  await page.locator("#next-opponent").click();
+  await expect(page.locator("#status")).toContainText("Your turn");
+  expect(await page.locator("#opponent").inputValue()).not.toBe(before);
+});
+
 test("buttons wait until the page works", async ({ page }) => {
   let release;
   const held = new Promise((resolve) => { release = resolve; });

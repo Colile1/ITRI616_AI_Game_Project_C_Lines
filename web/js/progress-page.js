@@ -6,6 +6,7 @@
 import { puzzleDate, streak, todaysNumber } from "./ui/puzzle.js";
 import { makeQr, qrPath } from "./ui/qr.js";
 import { sendLink } from "./ui/friend.js";
+import { nextToBeat } from "./ui/ladder.js";
 import { deleteAll, loadPuzzles, loadRecord, openStore } from "./ui/storage.js";
 import { addProgress, isProgress, packProgress, readProgress, totals } from "./ui/transfer.js";
 
@@ -42,7 +43,7 @@ function drawOpponents(record) {
   clearChildren(box);
   for (const [mode, { label }] of Object.entries(config.modes)) {
     const ladder = config.opponents.filter((o) => o.mode === mode);
-    const next = ladder.find((o) => !record[o.id]?.won);
+    const next = nextToBeat(ladder, mode, record);
     const rows = ladder.map((o) => {
       const { won, lost, drew } = { won: 0, lost: 0, drew: 0, ...record[o.id] };
       return { Opponent: o.label, Status: won ? "Beaten" : o === next ? "Beat this one next" : won + lost + drew ? "Not beaten yet" : "Not played yet", Won: won, Lost: lost, Drawn: drew };

@@ -51,19 +51,20 @@
         </div>
         <p class="card-body" id="mode-summary"></p>
         </div>
-        <div class="friend-block welcome" id="welcome">
-          <p class="hint">New here? Four short exercises show you how to play. They take about a minute.</p>
-          <div class="button-row">
-            <a class="btn-primary" href="learn.html">Learn by playing</a>
-            <button class="btn-secondary" type="button" id="no-welcome" disabled data-wait>No thanks</button>
-          </div>
-        </div>
         <div id="page-banner"></div>
         <noscript><div class="banner banner-error">This game needs JavaScript. Please turn it on and reload.</div></noscript>
         <div class="play-layout">
           <div class="play-head">
+            <div class="friend-block welcome" id="welcome">
+              <p class="hint">New here? Four short exercises show you how to play. They take about a minute.</p>
+              <div class="button-row">
+                <a class="btn-primary" href="learn.html">Learn by playing</a>
+                <button class="btn-secondary" type="button" id="no-welcome" disabled data-wait>No thanks</button>
+              </div>
+            </div>
             <p class="status-line" id="status" role="status" aria-live="polite">Loading the board</p>
             <div class="players" id="players"></div>
+            <p class="hint cells-left" id="cells-left"></p>
           </div>
           <div id="board" class="board" role="grid" aria-label="Game board"></div>
           <div class="play-side">
@@ -80,6 +81,7 @@
               <button class="btn-primary" type="button" id="send" disabled data-wait>Send to your friend</button>
             </div>
             <div class="button-row" id="game-controls">
+              <button class="btn-primary" type="button" id="next-opponent" hidden disabled data-wait>Next opponent</button>
               <button class="btn-primary" type="button" id="new-game" disabled data-wait>New game</button>
               <button class="btn-secondary" type="button" id="undo" disabled data-wait>Undo</button>
               <button class="btn-secondary" type="button" id="hint" disabled data-wait>Hint</button>

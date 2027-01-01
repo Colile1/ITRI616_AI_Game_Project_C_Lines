@@ -8,7 +8,8 @@ import { MODE_FOUR, MODE_POINTS, PLAYER_1, PLAYER_2, cellName, fromMoves, newPos
 import { pointsGained, score, scoringCells, threats } from "../../web/js/engine/lines.js";
 import { Game } from "../../web/js/ui/game.js";
 import { nextFocus, relativeValues } from "../../web/js/ui/board-view.js";
-import { moveListText, opinion, statusText } from "../../web/js/ui/panel.js";
+import { nextToBeat } from "../../web/js/ui/ladder.js";
+import { cellsLeftText, moveListText, opinion, statusText } from "../../web/js/ui/panel.js";
 import { decodeGame, encodeGame } from "../../web/js/ui/share.js";
 import { addResult, loadAside, loadGame, loadRecord, loadSetup, saveAside, saveGame } from "../../web/js/ui/storage.js";
 
@@ -97,6 +98,28 @@ test("status, move list and opinion read correctly", () => {
   assert.match(opinion([2, null], PLAYER_2, names).text, /Rival is far ahead/);
   assert.match(opinion([0, null], PLAYER_1, names).text, /about even/);
   assert.equal(cellName(63), "H8");
+});
+
+test("a points game says how much is left and how it ended", () => {
+  const names = ["", "You", "Rival"];
+  const all = Array.from({ length: 64 }, (_, cell) => cell);
+  const game = new Game({ mode: MODE_POINTS, opponentId: "x", moves: all.slice(0, 63) });
+  assert.match(cellsLeftText(game), /^1 cell left\./);
+  assert.match(cellsLeftText(new Game({ mode: MODE_POINTS })), /^64 cells left\./);
+  assert.equal(cellsLeftText(new Game({ mode: MODE_FOUR })), "");
+  game.place(63);
+  assert.equal(cellsLeftText(game), "");
+  const [high, low] = game.scores.toSorted((a, b) => b - a);
+  assert.ok(statusText(game, names, false).endsWith(`, ${high} to ${low}.`), statusText(game, names, false));
+});
+
+test("the next opponent is a harder one that is not beaten yet", () => {
+  const opponents = [{ id: "a", mode: "m" }, { id: "z", mode: "other" }, { id: "b", mode: "m" }, { id: "c", mode: "m" }];
+  const won = { won: 1 };
+  assert.equal(nextToBeat(opponents, "m", {}).id, "a");
+  assert.equal(nextToBeat(opponents, "m", { b: won, a: { won: 0, lost: 3 } }, "a").id, "c");
+  assert.equal(nextToBeat(opponents, "m", { c: won }, "b"), undefined);
+  assert.equal(nextToBeat(opponents, "m", {}, "c"), undefined, "easier ones are not suggested after a win");
 });
 
 test("network ratings run from 0 to 100 and skip taken cells", () => {
