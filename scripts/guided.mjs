@@ -3,7 +3,7 @@
 //          the same search without the network to compare them with.
 // Author: Colile
 
-import { CELLS } from "../web/js/engine/board.js";
+import { CELLS, centreDistance } from "../web/js/engine/board.js";
 import { allBest, pickOne } from "../web/js/ai/greedy.js";
 import { rankMoves } from "../web/js/ai/opponents.js";
 import { bestOf, planPoints, settleTie, shortlist } from "../web/js/ai/planner.js";
@@ -33,4 +33,8 @@ export const PLAYERS = {
     const settle = (moves) => allBest(moves, (move) => -order.indexOf(move.cell));
     return checkCells(position, byRule(position, SEARCH.width), random, settle);
   },
+  // Other ways to settle a tie, without the network.
+  centre: (position, model, random) => checkCells(position, byRule(position, SEARCH.width), random,
+    (moves) => allBest(moves, (move) => -centreDistance(move.cell))),
+  chance: (position, model, random) => checkCells(position, byRule(position, SEARCH.width), random, (moves) => moves),
 };
