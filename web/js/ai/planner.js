@@ -7,6 +7,8 @@ import { EMPTY, centreDistance, emptyCells, otherPlayer } from "../engine/board.
 import { pointsGained } from "../engine/lines.js";
 import { allBest, pickOne } from "./greedy.js";
 
+const SMALLEST_STEP = 0.25; // all scores are multiples of this, so a smaller loss than this is a tie
+
 /** Cells worth considering: points for the mover, and points taken from the other side. */
 export function shortlist(grid, player, width) {
   const foe = otherPlayer(player);
@@ -61,8 +63,7 @@ export function bestOf({ grid, toMove }, moves, { depth, width }) {
   let best = -Infinity;
   const rated = moves.map((move) => {
     board[move.cell] = toMove;
-    // Points are whole numbers, so "best - 1" still tells a tie from a loss.
-    const value = move.gain - lead(board, otherPlayer(toMove), depth - 1, width, -Infinity, move.gain - best + 1);
+    const value = move.gain - lead(board, otherPlayer(toMove), depth - 1, width, -Infinity, move.gain - best + SMALLEST_STEP);
     board[move.cell] = EMPTY;
     best = Math.max(best, value);
     return { ...move, value };
