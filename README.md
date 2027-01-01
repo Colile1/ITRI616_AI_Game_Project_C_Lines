@@ -16,7 +16,7 @@ The goal of this version is one link that anyone can open on a phone and play wi
 
 ## What you can do
 
-- Play two modes against eight opponents, or against someone next to you
+- Play two modes against nine opponents, or against someone next to you
 - Switch on **Show what the network sees** to get its rating of every cell
 - Choose a look: wood, glass, marble, green, black and white and more, or mix your own board, pieces and page
 - Solve a [daily puzzle](https://colile1.github.io/c-lines/puzzle.html): one move forces the win, and only one
@@ -40,17 +40,19 @@ flowchart LR
     D --> G[Browser<br>page and AI thread]
 ```
 
-The board becomes ten 8 x 8 grids, a small residual network gives every cell a value, and the AI plays the best legal one. The [learning page](https://colile1.github.io/c-lines/learned.html) shows the training curves and the measured strength of each opponent.
+The board becomes ten or twelve 8 x 8 grids, a small residual network gives every cell a value, and the AI plays the best legal one. The [learning page](https://colile1.github.io/c-lines/learned.html) shows the training curves and the measured strength of each opponent.
 
 ## Decisions worth asking about
 
-**Run the network in the browser, not on a server.** Free servers sleep when idle and would make the first visitor wait. A static site is always awake, costs nothing and keeps games private. The cost is that weights must be small, so they are stored as 8-bit integers: 832 KB instead of 3.4 MB. Over 400 test positions the small networks chose the same move as the originals 96.5% to 100% of the time.
+**Run the network in the browser, not on a server.** Free servers sleep when idle and would make the first visitor wait. A static site is always awake, costs nothing and keeps games private. The cost is that weights must be small, so they are stored as 8-bit integers: 832 KB instead of 3.4 MB. Over 400 test positions the small networks chose the same move as the originals 91% to 100% of the time.
 
 **Write the forward pass by hand.** A general runtime is a download of several megabytes for one small network. The [replacement](web/js/ai/network.js) is 120 lines with no dependencies.
 
 **Test the port against the original.** The rules now exist in two languages. Python exports 60 positions with its scores, results, network inputs and outputs, and [the JavaScript must reproduce them](tests/web/golden.test.mjs) on every push.
 
 **Distrust a perfect score.** Training logs said the points network won 100% of games against the rule-based player. New measurements said about a quarter. The original player had a fault that made it stop playing halfway through each game. It is now fixed, and tests check that the practice opponents keep playing. A second check showed that a one-line rule could match the network's best contribution. [How both were found, and what they change](docs/benchmark-finding.md).
+
+**Say what a result means before seeing it.** After repairing the training I wrote down what each outcome would mean, then trained for 10,000 games. The new network wins 70% against the rule-based line builder, up from 27%, but 1% against a player that counts points. By the limits set beforehand, retraining did not fix the main weakness, and the site says so. [The plan and its result](docs/plans/002-retrain-points.md).
 
 **Prove the puzzles, do not trust them.** A generator keeps only positions with exactly one winning first move, and the tests prove all 366 again on every push. The [solver](web/js/ai/solver.js) behind it is itself compared with a slow brute-force check.
 
@@ -66,7 +68,7 @@ The board becomes ten 8 x 8 grids, a small residual network gives every cell a v
 
 ## What I would build next
 
-Retrain points mode against the repaired opponents, then let the network guide a tree search. What is planned, and why each change was made, is in [plans](docs/plans/README.md) and the [change log](docs/changelog.md).
+Let the network guide a tree search. Retraining alone improved it, but not enough to beat simple counting. What is planned, and why each change was made, is in [plans](docs/plans/README.md) and the [change log](docs/changelog.md).
 
 ## Run it yourself
 

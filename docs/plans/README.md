@@ -7,7 +7,7 @@ Each plan is a separate file and is kept after it is finished, so the thinking b
 | [App interface](../plan2.md) | Rebuild of the desktop app | May 2026 | Finished |
 | [Improvements](../improvements.md) and [implementation](../implementation-plan.md) | From desktop app to live website | December 2026 | Finished, except the retraining items |
 | [001: A game people come back to](001-useful-to-players.md) | From demo to something useful | December 2026 | Built. Next: watch five people use it |
-| [002: Retrain the points network fairly](002-retrain-points.md) | From a network trained with faults to an honest second try | December 2026 | In progress |
+| [002: Retrain the points network fairly](002-retrain-points.md) | From a network trained with faults to an honest second try | January 2027 | Finished: better, but the main weakness remains |
 
 | [003: A board you want to look at](003-themes-and-interface.md) | Themes to choose from, and a calmer play screen | January 2027 | Built. Next: try it on a real phone |
 What was actually changed, when and why is in the [change log](../changelog.md).

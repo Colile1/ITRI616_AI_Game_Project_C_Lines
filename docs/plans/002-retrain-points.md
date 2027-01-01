@@ -29,8 +29,8 @@ The second row was not known when the benchmark finding was written. The third r
 | 4 | Safe resuming | A stopped run continues at the next evaluation point and keeps its best version | Done |
 | 5 | A short pilot | The points margin against the teacher clearly improves within a few hundred games | Done: about -14 to -6 points in 1,000 games. See the [change log](../changelog.md) |
 | 6 | A Colab notebook that needs only "Run all" | It starts, resumes and reports without editing | Done |
-| 7 | The full run, `run_pts_006`, 10,000 games | The notebook says it is finished | In progress since 1 January 2027, on GitHub instead of Colab |
-| 8 | Publish the result | The network plays on the website and has a row in the strength table | To do |
+| 7 | The full run, `run_pts_006`, 10,000 games | The notebook says it is finished | Done on 1 January 2027, on GitHub instead of Colab |
+| 8 | Publish the result | The network plays on the website and has a row in the strength table | Done: it is the Scholar, level 3 |
 
 ## How it will be judged
 
@@ -56,3 +56,18 @@ Several things change at once, so the run shows whether the whole package works,
 |---|---|
 | Bigger network | One thing at a time, and it would slow the website |
 | Letting the network guide a search | Worth doing once the network is sound: plan 003 |
+
+## Result
+
+Added on 1 January 2027. Everything above was written before the run.
+
+| 200 games each | Random moves | Line builder | Score counter |
+|---|---|---|---|
+| Strategist, the old network | 100% | 27% | 0% |
+| Scholar, the new network | 100% | 70% | 1% |
+
+**Retraining did not fix it.** That is the first row of the table under "How it will be judged". The network became much better at building lines, but it still loses to a player that counts points.
+
+The best version came after 1,750 games. In the other 8,250 games, wins against the score counter stayed between 0% and 3%, and the average gap stayed around 5 points.
+
+What this does not show: which of the changes helped against the line builder, or why progress stopped. There was one run with one seed.
