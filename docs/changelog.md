@@ -2,6 +2,15 @@
 
 What changed, why, how and how it was checked. Newest first. Entries are added and not rewritten. Plans are in [plans](plans/README.md).
 
+## 1 January 2027: your progress, and a way to move it
+
+- **Why:** results lived in one browser, with no overview and no way to another device. Accounts would need a server and personal data, so a link comes first. Plan 005.
+- **What:** a page called Your progress. It shows results against every opponent and who to beat next, the last four weeks of puzzles, a private link and QR code for another device, and a button that deletes everything.
+- **How:** `web/js/ui/transfer.js` packs the progress into the part of the link after the `#`, which browsers do not send to the server. Adding keeps the longer record for each opponent and the better result for each puzzle, so a link can be opened twice without counting twice. `web/js/ui/qr.js` draws the QR code without an outside library.
+- **Checked:** cut and altered links are refused. All 25 QR sizes were read back by an independent program. Moving, pasting and deleting run as an automatic test with two separate browsers.
+- **Limits:** it copies once and does not keep devices in step. Not yet tried with a real phone camera.
+- **Also:** `npm start` no longer needs Python. [Plan 006](plans/006-optional-accounts.md) describes accounts, for when they become necessary.
+
 ## 1 January 2027: a stronger Planner, without the network
 
 - **Why:** plan 004 asked whether the Scholar could help the Planner, the strongest points opponent, by suggesting moves or by choosing between equally good ones.
