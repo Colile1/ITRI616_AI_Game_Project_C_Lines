@@ -8,6 +8,7 @@ import { createReadStream, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createGzip } from "node:zlib";
 
 const ROOT = normalize(fileURLToPath(new URL("../web", import.meta.url)));
 const TYPES = {
@@ -34,6 +35,10 @@ const port = Number(process.argv[2] ?? 8000);
 createServer((request, response) => {
   const file = fileFor(request.url);
   const sent = file ?? join(ROOT, "404.html"); // the same page GitHub shows
-  response.writeHead(file ? 200 : 404, { "Content-Type": TYPES[extname(sent)] ?? "application/octet-stream", "Cache-Control": "no-cache" });
-  createReadStream(sent).pipe(response);
+  const type = TYPES[extname(sent)] ?? "application/octet-stream";
+  // Text is sent compressed, as GitHub does, so that speed tests are fair.
+  const packed = /gzip/.test(request.headers["accept-encoding"] ?? "") && /text|json|xml/.test(type);
+  response.writeHead(file ? 200 : 404, { "Content-Type": type, "Cache-Control": "no-cache", ...(packed ? { "Content-Encoding": "gzip" } : {}) });
+  const body = createReadStream(sent);
+  (packed ? body.pipe(createGzip()) : body).pipe(response);
 }).listen(port, "127.0.0.1", () => console.log(`C_lines is at http://localhost:${port}`));
