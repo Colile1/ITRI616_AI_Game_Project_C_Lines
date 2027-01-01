@@ -20,7 +20,7 @@ export default defineConfig({
   workers: process.env.CI ? 4 : 3,
   reporter: process.env.CI ? [["list"], ["github"]] : "line",
   use: { baseURL: site, trace: "retain-on-failure" },
-  webServer: process.env.SITE ? undefined : { command: `node scripts/serve.mjs ${PORT}`, url: site, reuseExistingServer: !process.env.CI },
+  webServer: process.env.SITE ? undefined : { command: `node scripts/serve.mjs ${PORT}`, url: site, env: { RELEASE: "test" }, reuseExistingServer: !process.env.CI },
   projects: [
     { name: "chrome", use: { ...devices["Desktop Chrome"], ...own } },
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },

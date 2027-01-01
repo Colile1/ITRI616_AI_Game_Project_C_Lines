@@ -110,6 +110,8 @@ jobs:
         run: |
           jq -c --arg commit "${GITHUB_SHA::7}" --arg date "$(date -u '+%-d %B %Y')" '. + {commit: $commit, date: $date}' web/data/version.json > version.tmp
           mv version.tmp web/data/version.json
+          sed -i "s/RELEASE = \"dev\"/RELEASE = \"${GITHUB_SHA::7}\"/" web/sw.js
+          grep -q "RELEASE = \"${GITHUB_SHA::7}\"" web/sw.js
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
