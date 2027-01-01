@@ -1,0 +1,59 @@
+# Turn a finished "Full training" run into the small files the website needs, so
+# the 80 MB of training files never have to be downloaded. Uses the version the
+# run itself judged best.
+name: Export a trained network
+
+on:
+  workflow_dispatch:
+    inputs:
+      github_run:
+        description: Number of the finished training run on GitHub
+        required: true
+      run_id:
+        description: Name of the training run
+        default: run_pts_006
+  push:
+    branches: ["publish-*"]
+    paths: [.github/workflows/export.yml]
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  RUN_ID: ${{ inputs.run_id || 'run_pts_006' }}
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.RUN_ID }}
+          path: backup
+          run-id: ${{ inputs.github_run || '53049653257' }}
+          github-token: ${{ github.token }}
+      - run: cp -r backup/models backup/results .
+      - run: python -m scripts.export_web --model "$RUN_ID-best"
+      - run: cut -d, -f1,5,6,12,13 "results/size_08/$RUN_ID/training_log.csv"
+      - run: cat "results/size_08/$RUN_ID/best/info.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: website-files
+          path: |
+            web/models/${{ env.RUN_ID }}-best.bin
+            tests/web/fixtures/golden-12.json
+            results/size_08/${{ env.RUN_ID }}/*.csv
+            results/size_08/${{ env.RUN_ID }}/best/info.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: best-weights
+          path: results/size_08/${{ env.RUN_ID }}/best/weights.pt

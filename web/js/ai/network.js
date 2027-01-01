@@ -32,6 +32,9 @@ export function parseModel(buffer) {
   return { boardSize: header.boardSize, layers };
 }
 
+/** How many input planes a network was trained with. */
+export const inputPlanes = ({ layers }) => layers.stem.shape[1];
+
 /** Copy planes into a grid with a one-cell zero border, so 3x3 filters need no edge checks. */
 function pad(input, channels, size) {
   const wide = size + 2;
